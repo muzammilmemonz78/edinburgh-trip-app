@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Edinburgh Trip",
+    "slug": "travelagentmuz",
+    "version": "2.0.0",
+    "extra": {
+      "eas": {
+        "projectId": "09a9fe9e-368d-4355-bb3d-eb031882e458"
+      }
+    },
+    "owner": "memonmuzs-team",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a1a2e"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1a1a2e"
+      },
+      "package": "com.muz.edinburghtrip",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCdPDZIxHKKNrxsss10BAY-KfHt5rSJ8Lw"
+        }
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "We need your location to show you on the map and find nearby places."
+      }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow Edinburgh Trip to use your location to show you on the map.",
+          "locationWhenInUsePermission": "Allow Edinburgh Trip to use your location to show nearby places."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ]
+    ]
+  }
+}
