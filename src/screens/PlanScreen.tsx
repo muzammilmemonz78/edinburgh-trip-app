@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking } from 'react-native';
+import React, { useState, useRef } from 'react';
+import {
+  View, Text, ScrollView, TouchableOpacity, StyleSheet,
+  Linking, Animated, LayoutAnimation, Platform, UIManager,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ITINERARY } from '../data/itinerary';
 import { DAY3, DAY4, DAY5 } from '../data/highlands';
 import { ItineraryDay } from '../data/types';
 import DelayTracker from '../components/DelayTracker';
 
-// Only take Days 1-2 from itinerary.ts (Days 3-4 in itinerary.ts are old placeholders)
+if (Platform.OS === 'android') {
+  UIManager.setLayoutAnimationEnabledExperimental?.(true);
+}
+
+// Days 1-2 from ITINERARY, Days 3-5 from highlands
 const edinburghDays: ItineraryDay[] = ITINERARY.filter(d => d.id <= 2).map(d => ({
   id: d.id,
   date: d.date,
@@ -23,13 +31,13 @@ const edinburghDays: ItineraryDay[] = ITINERARY.filter(d => d.id <= 2).map(d => 
   })),
 }));
 
-const highlandToItinerary = (hDay: any): ItineraryDay => ({
-  id: hDay.id,
-  date: hDay.date,
-  title: hDay.title,
-  subtitle: hDay.subtitle,
-  objective: hDay.objective,
-  stops: hDay.stops.map((s: any) => ({
+const fromHighland = (h: any): ItineraryDay => ({
+  id: h.id,
+  date: h.date,
+  title: h.title,
+  subtitle: h.subtitle,
+  objective: h.objective,
+  stops: h.stops.map((s: any) => ({
     id: s.id,
     time: s.time,
     title: s.title,
@@ -46,60 +54,161 @@ const highlandToItinerary = (hDay: any): ItineraryDay => ({
 
 const ALL_DAYS: ItineraryDay[] = [
   ...edinburghDays,
-  highlandToItinerary(DAY3),
-  highlandToItinerary(DAY4),
-  highlandToItinerary(DAY5),
+  fromHighland(DAY3),
+  fromHighland(DAY4),
+  fromHighland(DAY5),
 ];
 
-// Colour coding by stop type
-const TYPE_COLORS: Record<string, { bg: string; border: string }> = {
-  drive: { bg: '#1a2233', border: '#3b82f6' },
-  viewpoint: { bg: '#1a2e1a', border: '#22c55e' },
-  food: { bg: '#2e2a1a', border: '#f59e0b' },
-  activity: { bg: '#2a1a2e', border: '#a855f7' },
-  accommodation: { bg: '#1a1a2e', border: '#6366f1' },
-  show: { bg: '#2e1a2a', border: '#ec4899' },
-  landmark: { bg: '#2e2a1a', border: '#f59e0b' },
-  transport: { bg: '#1a2233', border: '#3b82f6' },
-  checklist: { bg: '#1a1a2e', border: '#888' },
-  fuel: { bg: '#2e2a1a', border: '#f97316' },
+// ── Color palette by stop type ──
+const TYPE_CONFIG: Record<string, { border: string; bg: string; label: string; dot: string }> = {
+  drive:         { border: '#3b82f6', bg: '#0d1625', label: 'DRIVE',        dot: '#3b82f6' },
+  transport:     { border: '#3b82f6', bg: '#0d1625', label: 'TRANSPORT',    dot: '#3b82f6' },
+  viewpoint:     { border: '#22c55e', bg: '#0d1f0d', label: 'VIEWPOINT',    dot: '#22c55e' },
+  food:          { border: '#f59e0b', bg: '#1f1800', label: 'FOOD',         dot: '#f59e0b' },
+  activity:      { border: '#a855f7', bg: '#170d20', label: 'ACTIVITY',     dot: '#a855f7' },
+  show:          { border: '#ec4899', bg: '#1f0d16', label: 'SHOW',         dot: '#ec4899' },
+  landmark:      { border: '#ff6b35', bg: '#200c00', label: 'LANDMARK',     dot: '#ff6b35' },
+  accommodation: { border: '#6366f1', bg: '#0f0f25', label: 'STAY',         dot: '#6366f1' },
+  checklist:     { border: '#64748b', bg: '#111827', label: 'CHECKLIST',    dot: '#64748b' },
+  fuel:          { border: '#f97316', bg: '#1a0e00', label: 'FUEL',         dot: '#f97316' },
 };
+
+const DEFAULT_CONFIG = { border: '#ff6b35', bg: '#1a1a2e', label: 'STOP', dot: '#ff6b35' };
+
+function StopCard({ stop }: { stop: any }) {
+  const [expanded, setExpanded] = useState(false);
+  const cfg = TYPE_CONFIG[stop.type] || DEFAULT_CONFIG;
+  const hasTips = (stop.tips?.length || 0) + (stop.checklist?.length || 0) > 0;
+
+  const toggle = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setExpanded(v => !v);
+  };
+
+  const openMaps = (q: string) => {
+    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q + ' Scotland')}`);
+  };
+
+  return (
+    <TouchableOpacity
+      activeOpacity={hasTips ? 0.75 : 1}
+      onPress={hasTips ? toggle : undefined}
+      style={[styles.stopCard, { backgroundColor: cfg.bg, borderLeftColor: cfg.border }]}
+    >
+      {/* Time + type badge */}
+      <View style={styles.stopMeta}>
+        <Text style={[styles.stopTime, { color: cfg.border }]}>{stop.time}</Text>
+        <View style={[styles.typeBadge, { backgroundColor: cfg.border + '22' }]}>
+          <View style={[styles.typeDot, { backgroundColor: cfg.dot }]} />
+          <Text style={[styles.typeLabel, { color: cfg.dot }]}>{cfg.label}</Text>
+        </View>
+        {stop.duration && (
+          <View style={styles.durationPill}>
+            <Text style={styles.durationText}>{stop.duration}</Text>
+          </View>
+        )}
+        {stop.weatherDependent && <Text style={styles.weatherIcon}>🌦</Text>}
+      </View>
+
+      {/* Title + emoji */}
+      <Text style={styles.stopTitle}>{stop.emoji}  {stop.title}</Text>
+
+      {/* Description */}
+      <Text style={styles.stopDesc} numberOfLines={expanded ? undefined : 2}>
+        {stop.description}
+      </Text>
+
+      {/* Delay logic */}
+      {stop.delayLogic && expanded && (
+        <View style={styles.delayBox}>
+          <Text style={styles.delayText}>⏰  {stop.delayLogic}</Text>
+        </View>
+      )}
+
+      {/* Tips / Checklist */}
+      {expanded && stop.tips?.map((t: string, i: number) => (
+        <Text key={i} style={styles.tipText}>›  {t}</Text>
+      ))}
+      {expanded && stop.checklist?.map((c: string, i: number) => (
+        <Text key={i} style={styles.checkText}>☐  {c}</Text>
+      ))}
+
+      {/* Expand hint */}
+      {hasTips && (
+        <Text style={[styles.expandHint, { color: cfg.border }]}>
+          {expanded ? '▲ less' : '▼ tips & details'}
+        </Text>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+function DriveChip({ stop }: { stop: any }) {
+  return (
+    <View style={styles.driveChip}>
+      <View style={styles.driveLine} />
+      <View style={styles.driveContent}>
+        <Text style={styles.driveEmoji}>🚗</Text>
+        <Text style={styles.driveText}>{stop.title}</Text>
+        {stop.duration && <Text style={styles.driveTime}>{stop.duration}</Text>}
+      </View>
+      <View style={styles.driveLine} />
+    </View>
+  );
+}
 
 export default function PlanScreen() {
   const [selectedDay, setSelectedDay] = useState(0);
   const day = ALL_DAYS[selectedDay];
-
-  const openInMaps = (title: string) => {
-    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(title + ' Scotland')}`);
-  };
+  const scrollRef = useRef<ScrollView>(null);
 
   return (
     <View style={styles.container}>
-      {/* Day selector */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.dayPicker}>
+      {/* ── Day Selector ── */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.dayPicker}
+        contentContainerStyle={styles.dayPickerContent}
+      >
         {ALL_DAYS.map((d, i) => (
           <TouchableOpacity
-            key={`day-${d.id}`}
-            style={[styles.dayPill, selectedDay === i && styles.dayPillActive]}
-            onPress={() => setSelectedDay(i)}
+            key={d.id}
+            onPress={() => {
+              setSelectedDay(i);
+              scrollRef.current?.scrollTo({ y: 0, animated: true });
+            }}
+            activeOpacity={0.75}
           >
-            <Text style={[styles.dayNum, selectedDay === i && styles.dayNumActive]}>
-              {d.id}
-            </Text>
-            <Text style={[styles.dayLabel, selectedDay === i && styles.dayLabelActive]}>
-              {d.date.split(' ').slice(0, 2).join(' ')}
-            </Text>
+            {selectedDay === i ? (
+              <LinearGradient colors={['#ff6b35', '#ff4500']} style={styles.dayPillActive}>
+                <Text style={styles.dayNumActive}>{d.id}</Text>
+                <Text style={styles.dayDateActive}>{d.date.split(' ').slice(0, 2).join(' ')}</Text>
+              </LinearGradient>
+            ) : (
+              <View style={styles.dayPill}>
+                <Text style={styles.dayNum}>{d.id}</Text>
+                <Text style={styles.dayDate}>{d.date.split(' ').slice(0, 2).join(' ')}</Text>
+              </View>
+            )}
           </TouchableOpacity>
         ))}
       </ScrollView>
 
-      <ScrollView style={styles.timeline} showsVerticalScrollIndicator={false}>
+      {/* ── Timeline ── */}
+      <ScrollView
+        ref={scrollRef}
+        style={styles.timeline}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Day header */}
-        <View style={styles.dayHeader}>
-          <Text style={styles.dayTitle}>{day.title}</Text>
-          <Text style={styles.daySub}>{day.subtitle}</Text>
-          {day.objective && <Text style={styles.dayObjective}>{day.objective}</Text>}
-        </View>
+        <LinearGradient colors={['#1a1a2e', '#0f0f1a']} style={styles.dayHeader}>
+          <Text style={styles.dayHeaderTitle}>{day.title}</Text>
+          <Text style={styles.dayHeaderSub}>{day.subtitle}</Text>
+          {(day as any).objective && (
+            <Text style={styles.dayObjective}>{(day as any).objective}</Text>
+          )}
+        </LinearGradient>
 
         {/* Delay tracker for driving days */}
         {day.id === 3 && <DelayTracker plannedDepartureTime="08:30" dayId={3} />}
@@ -107,61 +216,17 @@ export default function PlanScreen() {
         {day.id === 5 && <DelayTracker plannedDepartureTime="09:00" dayId={5} />}
 
         {/* Stops */}
-        {day.stops.map((stop) => {
-          const colors = TYPE_COLORS[stop.type || 'activity'] || TYPE_COLORS.activity;
-          const isDrive = stop.type === 'drive';
+        <View style={styles.stopList}>
+          {day.stops.map((stop) =>
+            stop.type === 'drive' ? (
+              <DriveChip key={stop.id} stop={stop} />
+            ) : (
+              <StopCard key={stop.id} stop={stop} />
+            )
+          )}
+        </View>
 
-          // Thin driving bar
-          if (isDrive) {
-            return (
-              <TouchableOpacity key={stop.id} style={styles.driveBar}
-                onPress={() => openInMaps(stop.title)}>
-                <View style={styles.driveLine} />
-                <View style={styles.driveContent}>
-                  <Text style={styles.driveIcon}>🚗</Text>
-                  <Text style={styles.driveText}>{stop.title}</Text>
-                  {stop.duration && <Text style={styles.driveTime}>{stop.duration}</Text>}
-                </View>
-                <View style={styles.driveLine} />
-              </TouchableOpacity>
-            );
-          }
-
-          return (
-            <TouchableOpacity key={stop.id}
-              style={[styles.stopCard, { borderLeftColor: colors.border, backgroundColor: colors.bg }]}
-              onPress={() => openInMaps(stop.title)}
-              activeOpacity={0.7}>
-              {/* Time badge */}
-              <View style={styles.timeRow}>
-                <Text style={styles.stopTime}>{stop.time}</Text>
-                {stop.duration && (
-                  <Text style={styles.stopDuration}>{stop.duration}</Text>
-                )}
-              </View>
-              {/* Content */}
-              <Text style={styles.stopTitle}>{stop.emoji} {stop.title}</Text>
-              <Text style={styles.stopDesc}>{stop.description}</Text>
-              {/* Tips */}
-              {stop.tips && stop.tips.length > 0 && (
-                <View style={styles.tipsBox}>
-                  {stop.tips.slice(0, 3).map((tip, i) => (
-                    <Text key={i} style={styles.tipText}>• {tip}</Text>
-                  ))}
-                </View>
-              )}
-              {/* Checklist */}
-              {stop.checklist && stop.checklist.length > 0 && (
-                <View style={styles.tipsBox}>
-                  {stop.checklist.map((item, i) => (
-                    <Text key={i} style={styles.checkText}>☐ {item}</Text>
-                  ))}
-                </View>
-              )}
-            </TouchableOpacity>
-          );
-        })}
-        <View style={{ height: 30 }} />
+        <View style={{ height: 40 }} />
       </ScrollView>
     </View>
   );
@@ -169,47 +234,62 @@ export default function PlanScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0f0f1a' },
-  dayPicker: { maxHeight: 72, paddingHorizontal: 12, paddingTop: 8 },
+
+  // Day picker
+  dayPicker: { maxHeight: 78, borderBottomWidth: 1, borderBottomColor: '#1e1e38' },
+  dayPickerContent: { paddingHorizontal: 14, paddingVertical: 10, gap: 10 },
   dayPill: {
-    width: 56, height: 56, marginRight: 10, borderRadius: 16,
+    width: 62, height: 58, borderRadius: 16,
     backgroundColor: '#1a1a2e', alignItems: 'center', justifyContent: 'center',
   },
-  dayPillActive: { backgroundColor: '#ff6b35' },
-  dayNum: { fontSize: 20, fontWeight: '800', color: '#666' },
-  dayNumActive: { color: '#fff' },
-  dayLabel: { fontSize: 9, color: '#555', marginTop: 2 },
-  dayLabelActive: { color: '#ffe0d0' },
-  timeline: { flex: 1, paddingHorizontal: 16, paddingTop: 8 },
-  dayHeader: { marginBottom: 12 },
-  dayTitle: { fontSize: 22, fontWeight: '800', color: '#fff' },
-  daySub: { fontSize: 13, color: '#aaa', marginTop: 3 },
-  dayObjective: { fontSize: 12, color: '#ff6b35', marginTop: 6, fontStyle: 'italic' },
-  // Drive bar (thin horizontal)
-  driveBar: {
-    flexDirection: 'row', alignItems: 'center', marginVertical: 6, paddingHorizontal: 4,
+  dayPillActive: { width: 62, height: 58, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  dayNum: { fontSize: 22, fontWeight: '800', color: '#444' },
+  dayNumActive: { fontSize: 22, fontWeight: '800', color: '#fff' },
+  dayDate: { fontSize: 9, color: '#444', marginTop: 1, fontWeight: '500' },
+  dayDateActive: { fontSize: 9, color: 'rgba(255,255,255,0.8)', marginTop: 1, fontWeight: '500' },
+
+  // Day header
+  dayHeader: { marginHorizontal: 16, marginTop: 14, borderRadius: 16, padding: 16, marginBottom: 6 },
+  dayHeaderTitle: { fontSize: 22, fontWeight: '800', color: '#fff', letterSpacing: -0.3 },
+  dayHeaderSub: { fontSize: 13, color: '#aaa', marginTop: 4 },
+  dayObjective: { fontSize: 12, color: '#ff6b35', marginTop: 8, fontStyle: 'italic', lineHeight: 18 },
+
+  // Timeline
+  timeline: { flex: 1 },
+  stopList: { paddingHorizontal: 16, paddingTop: 6 },
+
+  // Stop card
+  stopCard: {
+    borderLeftWidth: 3, borderRadius: 14, padding: 14, marginBottom: 10,
   },
-  driveLine: { flex: 1, height: 1, backgroundColor: '#3b82f644' },
+  stopMeta: { flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 8, flexWrap: 'wrap' },
+  stopTime: { fontSize: 12, fontWeight: '800', letterSpacing: 0.5 },
+  typeBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, gap: 5 },
+  typeDot: { width: 6, height: 6, borderRadius: 3 },
+  typeLabel: { fontSize: 9, fontWeight: '700', letterSpacing: 1 },
+  durationPill: { backgroundColor: '#2d2d44', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  durationText: { fontSize: 10, color: '#888', fontWeight: '500' },
+  weatherIcon: { fontSize: 14 },
+  stopTitle: { fontSize: 16, fontWeight: '700', color: '#fff', marginBottom: 5, letterSpacing: -0.2 },
+  stopDesc: { fontSize: 13, color: '#bbb', lineHeight: 19 },
+  delayBox: { marginTop: 8, backgroundColor: '#ff6b3522', borderRadius: 8, padding: 8 },
+  delayText: { fontSize: 11, color: '#ff6b35', lineHeight: 16 },
+  tipText: { fontSize: 12, color: '#aaa', lineHeight: 20, marginTop: 3 },
+  checkText: { fontSize: 12, color: '#88ccff', lineHeight: 22, marginTop: 2 },
+  expandHint: { fontSize: 11, fontWeight: '600', marginTop: 8, letterSpacing: 0.3 },
+
+  // Drive chip
+  driveChip: {
+    flexDirection: 'row', alignItems: 'center', marginVertical: 8, paddingHorizontal: 4,
+  },
+  driveLine: { flex: 1, height: 1, backgroundColor: '#3b82f633' },
   driveContent: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#1a2233', paddingHorizontal: 12, paddingVertical: 6,
-    borderRadius: 14, marginHorizontal: 8,
+    backgroundColor: '#0d1625', paddingHorizontal: 14, paddingVertical: 8,
+    borderRadius: 20, marginHorizontal: 10, gap: 8,
+    borderWidth: 1, borderColor: '#3b82f633',
   },
-  driveIcon: { fontSize: 12, marginRight: 6 },
-  driveText: { fontSize: 11, color: '#7db4f5', fontWeight: '600' },
-  driveTime: { fontSize: 10, color: '#5a8fcf', marginLeft: 8 },
-  // Stop cards
-  stopCard: {
-    borderLeftWidth: 4, borderRadius: 12, padding: 14, marginBottom: 10,
-  },
-  timeRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
-  stopTime: { fontSize: 12, fontWeight: '700', color: '#ff6b35' },
-  stopDuration: {
-    fontSize: 10, color: '#888', marginLeft: 10,
-    backgroundColor: '#2d2d44', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8,
-  },
-  stopTitle: { fontSize: 15, fontWeight: '700', color: '#fff', marginBottom: 4 },
-  stopDesc: { fontSize: 12, color: '#ccc', lineHeight: 18 },
-  tipsBox: { marginTop: 8, paddingTop: 6, borderTopWidth: 1, borderTopColor: '#ffffff11' },
-  tipText: { fontSize: 11, color: '#aaa', lineHeight: 18 },
-  checkText: { fontSize: 11, color: '#88ccff', lineHeight: 20 },
+  driveEmoji: { fontSize: 14 },
+  driveText: { fontSize: 12, color: '#7db4f5', fontWeight: '600' },
+  driveTime: { fontSize: 11, color: '#4a7ab5' },
 });

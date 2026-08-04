@@ -1,40 +1,42 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Linking } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  View, Text, ScrollView, TouchableOpacity, StyleSheet,
+  Animated, Linking, Platform,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
-import { PLACES } from '../data/places';
 import { ITINERARY } from '../data/itinerary';
 import { DAY3, DAY4, DAY5 } from '../data/highlands';
 import WeatherWidget from '../components/WeatherWidget';
 
-// Trip dates: 6 Aug (Day 1) to 10 Aug (Day 5) 2026
-const TRIP_START = new Date(2026, 7, 6); // Aug is month 7 (0-indexed)
+const TRIP_START = new Date(2026, 7, 6); // 6 Aug 2026
+
 const TRIP_DAYS = [
-  { id: 1, date: '6 Aug', title: 'Arrival Day' },
-  { id: 2, date: '7 Aug', title: 'Castle to Palace' },
-  { id: 3, date: '8 Aug', title: 'Edinburgh to Inverness' },
-  { id: 4, date: '9 Aug', title: 'Isle of Skye' },
-  { id: 5, date: '10 Aug', title: 'Inverness to Glasgow' },
+  { id: 1, date: '6 Aug', title: 'Arrival Day',            location: 'Edinburgh' as const },
+  { id: 2, date: '7 Aug', title: 'Castle to Palace',        location: 'Edinburgh' as const },
+  { id: 3, date: '8 Aug', title: 'Edinburgh → Inverness',   location: 'Highlands' as const },
+  { id: 4, date: '9 Aug', title: 'Isle of Skye',            location: 'Skye'      as const },
+  { id: 5, date: '10 Aug', title: 'Inverness → Glasgow',    location: 'Inverness' as const },
 ];
 
 function getTripDay(): number {
-  const now = new Date();
-  const diff = Math.floor((now.getTime() - TRIP_START.getTime()) / (1000 * 60 * 60 * 24));
-  if (diff < 0) return -1; // Before trip
-  if (diff >= 5) return 6; // After trip
-  return diff + 1; // 1-5
+  const diff = Math.floor((Date.now() - TRIP_START.getTime()) / 86400000);
+  if (diff < 0) return -1;
+  if (diff >= 5) return 6;
+  return diff + 1;
 }
 
-function getDaysUntilTrip(): number {
-  const now = new Date();
-  return Math.ceil((TRIP_START.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+function getDaysUntil(): number {
+  return Math.ceil((TRIP_START.getTime() - Date.now()) / 86400000);
 }
 
-function getNextStop(dayId: number): { time: string; title: string; emoji: string } | null {
-  const now = new Date();
-  const currentHour = now.getHours();
-  const currentMin = now.getMinutes();
-  const currentTime = currentHour * 60 + currentMin;
+function getHoursUntil(): number {
+  return Math.max(0, Math.floor((TRIP_START.getTime() - Date.now()) / 3600000));
+}
 
+function getNextStop(dayId: number) {
+  const now = new Date();
+  const cur = now.getHours() * 60 + now.getMinutes();
   let stops: any[] = [];
   if (dayId <= 2) {
     const day = ITINERARY.find(d => d.id === dayId);
@@ -43,195 +45,262 @@ function getNextStop(dayId: number): { time: string; title: string; emoji: strin
   else if (dayId === 4) stops = DAY4.stops;
   else if (dayId === 5) stops = DAY5.stops;
 
-  for (const stop of stops) {
-    const timeStr = stop.time?.split('-')[0]?.trim() || '';
-    const match = timeStr.match(/(\d{1,2}):(\d{2})/);
-    if (match) {
-      const stopTime = parseInt(match[1]) * 60 + parseInt(match[2]);
-      if (stopTime > currentTime) {
-        return { time: timeStr, title: stop.title, emoji: stop.emoji || '📍' };
-      }
+  for (const s of stops) {
+    const m = s.time?.split('-')[0]?.trim()?.match(/(\d{1,2}):(\d{2})/);
+    if (m && parseInt(m[1]) * 60 + parseInt(m[2]) > cur) {
+      return { time: s.time?.split('-')[0]?.trim(), title: s.title, emoji: s.emoji || '📍', type: s.type };
     }
   }
   return null;
 }
 
+const TYPE_ACCENT: Record<string, string> = {
+  food: '#f59e0b', drive: '#3b82f6', transport: '#3b82f6',
+  viewpoint: '#22c55e', activity: '#a855f7', show: '#ec4899',
+  landmark: '#ff6b35', accommodation: '#6366f1',
+};
+
 export default function TodayScreen() {
   const [tripDay, setTripDay] = useState(getTripDay());
-  const [nextStop, setNextStop] = useState(getNextStop(tripDay));
+  const [nextStop, setNextStop] = useState(getNextStop(getTripDay()));
+  const [hoursUntil, setHoursUntil] = useState(getHoursUntil());
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(30)).current;
   const navigation = useNavigation<any>();
 
   useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, { toValue: 1, duration: 700, useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 700, useNativeDriver: true }),
+    ]).start();
+
     const interval = setInterval(() => {
-      const day = getTripDay();
-      setTripDay(day);
-      setNextStop(getNextStop(day));
-    }, 60000); // Update every minute
+      const d = getTripDay();
+      setTripDay(d);
+      setNextStop(getNextStop(d));
+      setHoursUntil(getHoursUntil());
+    }, 60000);
     return () => clearInterval(interval);
   }, []);
 
-  const daysUntil = getDaysUntilTrip();
-  const coffeeNearby = PLACES.filter(p =>
-    p.categories.includes('Coffee') && p.city === 'Edinburgh'
-  ).sort((a, b) => {
-    const order = ['Must Visit', 'Highly Recommended', 'Worth It', 'If Time Allows'];
-    return order.indexOf(a.priority) - order.indexOf(b.priority);
-  }).slice(0, 4);
+  const daysUntil = getDaysUntil();
+  const isDuring = tripDay >= 1 && tripDay <= 5;
+  const isBefore = tripDay < 1;
+  const isAfter = tripDay > 5;
+  const currentDay = TRIP_DAYS.find(d => d.id === tripDay);
+  const weatherLoc = isDuring ? (currentDay?.location ?? 'Edinburgh') : 'Edinburgh';
+  const nextAccent = nextStop ? (TYPE_ACCENT[nextStop.type] || '#ff6b35') : '#ff6b35';
 
-  const foodNearby = PLACES.filter(p =>
-    p.categories.includes('Restaurant') && p.city === 'Edinburgh' && p.priority === 'Must Visit'
-  ).slice(0, 3);
-
-  const currentDayInfo = TRIP_DAYS.find(d => d.id === tripDay);
+  const heroColors: [string, string, string] = isDuring
+    ? ['#1f0800', '#8a2500', '#ff6b35']
+    : ['#06060f', '#0f0f2e', '#1a1040'];
 
   return (
-    <ScrollView style={styles.container}>
-      {/* Hero */}
-      <View style={styles.hero}>
-        <Text style={styles.heroEmoji}>🏴󠁧󠁢󠁳󠁣󠁴󠁿</Text>
-        <Text style={styles.heroTitle}>Edinburgh Trip</Text>
-        {tripDay < 1 && (
-          <Text style={styles.heroCountdown}>{daysUntil} days to go!</Text>
-        )}
-        {tripDay >= 1 && tripDay <= 5 && (
-          <Text style={styles.heroDayBadge}>Day {tripDay}: {currentDayInfo?.title}</Text>
-        )}
-        {tripDay > 5 && (
-          <Text style={styles.heroCountdown}>Trip complete! What a time.</Text>
-        )}
-      </View>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      {/* ── Hero ── */}
+      <LinearGradient colors={heroColors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+        <Animated.View style={[styles.heroInner, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
+          <Text style={styles.flag}>🏴󠁧󠁢󠁳󠁣󠁴󠁿</Text>
+          <Text style={styles.heroTitle}>Edinburgh & Highlands</Text>
+          <Text style={styles.heroSub}>6 – 10 August 2026  ·  4 travellers</Text>
 
-      {/* What's Next card */}
-      {nextStop && tripDay >= 1 && tripDay <= 5 && (
-        <View style={styles.nextCard}>
-          <Text style={styles.nextLabel}>WHAT'S NEXT</Text>
-          <Text style={styles.nextTitle}>{nextStop.emoji} {nextStop.title}</Text>
-          <Text style={styles.nextTime}>{nextStop.time}</Text>
-        </View>
+          {isBefore && (
+            <View style={styles.countdownBox}>
+              <Text style={styles.countdownBig}>{daysUntil}</Text>
+              <Text style={styles.countdownUnit}>DAYS TO GO</Text>
+              <Text style={styles.countdownHours}>{hoursUntil} hours</Text>
+            </View>
+          )}
+
+          {isDuring && (
+            <View style={styles.dayBox}>
+              <Text style={styles.dayNum}>DAY {tripDay}</Text>
+              <Text style={styles.dayTitle}>{currentDay?.title}</Text>
+            </View>
+          )}
+
+          {isAfter && (
+            <Text style={styles.doneText}>Trip complete ✓  What a time.</Text>
+          )}
+        </Animated.View>
+      </LinearGradient>
+
+      {/* ── What's Next ── */}
+      {nextStop && isDuring && (
+        <Animated.View style={[styles.nextWrap, { opacity: fadeAnim }]}>
+          <LinearGradient
+            colors={[nextAccent, nextAccent + 'cc']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.nextCard}
+          >
+            <Text style={styles.nextLabel}>▶  WHAT'S NEXT</Text>
+            <Text style={styles.nextTitle}>{nextStop.emoji}  {nextStop.title}</Text>
+            <Text style={styles.nextTime}>@ {nextStop.time}</Text>
+          </LinearGradient>
+        </Animated.View>
       )}
 
-      {/* Countdown (before trip) */}
-      {tripDay < 1 && (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Countdown</Text>
-          <Text style={styles.countdownBig}>{daysUntil}</Text>
-          <Text style={styles.cardBody}>days until Edinburgh</Text>
-          <Text style={styles.cardNote}>6-10 Aug 2026 · 4 travelers</Text>
+      {/* ── Weather ── */}
+      <Animated.View style={[styles.section, { opacity: fadeAnim }]}>
+        <Text style={styles.sectionLabel}>WEATHER</Text>
+        <WeatherWidget location={weatherLoc as any} />
+      </Animated.View>
+
+      {/* ── Quick Actions ── */}
+      <Animated.View style={[styles.section, { opacity: fadeAnim }]}>
+        <Text style={styles.sectionLabel}>QUICK NAV</Text>
+        <View style={styles.quickRow}>
+          {[
+            { emoji: '🗺️', label: 'Maps',     action: () => Linking.openURL('https://maps.google.com') },
+            { emoji: '📅', label: 'Plan',     action: () => navigation.navigate('Plan') },
+            { emoji: '🧭', label: 'Explore',  action: () => navigation.navigate('Explore') },
+            { emoji: '🚨', label: 'Help',     action: () => navigation.navigate('Emergency') },
+          ].map((b, i) => (
+            <TouchableOpacity key={i} style={styles.quickBtn} onPress={b.action} activeOpacity={0.7}>
+              <LinearGradient colors={['#1e1e38', '#2d2d4e']} style={styles.quickGrad}>
+                <Text style={styles.quickEmoji}>{b.emoji}</Text>
+                <Text style={styles.quickLabel}>{b.label}</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          ))}
         </View>
-      )}
+      </Animated.View>
 
-      {/* Live Weather */}
-      <WeatherWidget location={tripDay >= 3 && tripDay <= 4 ? 'Highlands' : 'Edinburgh'} />
+      {/* ── Crew ── */}
+      <Animated.View style={[styles.crewCard, { opacity: fadeAnim }]}>
+        <LinearGradient colors={['#1a1a2e', '#20203e']} style={styles.crewGrad}>
+          <Text style={styles.crewHeading}>👥  The Crew</Text>
+          <View style={styles.crewRow}>
+            {['Muz', 'Sej', 'Adwait', 'Vaidehi'].map((name, i) => (
+              <LinearGradient key={i} colors={['#ff6b35', '#ff4500']} style={styles.crewPill}>
+                <Text style={styles.crewName}>{name}</Text>
+              </LinearGradient>
+            ))}
+          </View>
+          <Text style={styles.crewAddr}>📍 6/20 Drummond Street, Edinburgh</Text>
+        </LinearGradient>
+      </Animated.View>
 
-      {/* Quick access */}
-      <View style={styles.quickRow}>
-        <TouchableOpacity style={styles.quickBtn}
-          onPress={() => Linking.openURL('https://www.google.com/maps/search/?api=1&query=coffee+near+me')}>
-          <Text style={styles.quickEmoji}>☕</Text>
-          <Text style={styles.quickLabel}>Coffee</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.quickBtn}
-          onPress={() => Linking.openURL('https://www.google.com/maps/search/?api=1&query=toilet+near+me')}>
-          <Text style={styles.quickEmoji}>🚻</Text>
-          <Text style={styles.quickLabel}>Toilets</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.quickBtn}
-          onPress={() => Linking.openURL('https://www.google.com/maps/search/?api=1&query=ATM+near+me')}>
-          <Text style={styles.quickEmoji}>💰</Text>
-          <Text style={styles.quickLabel}>ATM</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.quickBtn}
-          onPress={() => Linking.openURL('tel:999')}>
-          <Text style={styles.quickEmoji}>🚨</Text>
-          <Text style={styles.quickLabel}>Emergency</Text>
-        </TouchableOpacity>
-      </View>
+      {/* ── Trip timeline strip ── */}
+      <Animated.View style={[styles.section, { opacity: fadeAnim }]}>
+        <Text style={styles.sectionLabel}>TRIP DAYS</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {TRIP_DAYS.map((d) => {
+            const isPast = isDuring && d.id < tripDay;
+            const isToday = isDuring && d.id === tripDay;
+            return (
+              <TouchableOpacity
+                key={d.id}
+                style={[styles.tripDayPill, isPast && styles.tripDayPast, isToday && styles.tripDayToday]}
+                onPress={() => navigation.navigate('Plan')}
+                activeOpacity={0.75}
+              >
+                {isToday ? (
+                  <LinearGradient colors={['#ff6b35', '#ff4500']} style={styles.tripDayGrad}>
+                    <Text style={[styles.tripDayNum, { color: '#fff' }]}>{d.id}</Text>
+                    <Text style={[styles.tripDayDate, { color: 'rgba(255,255,255,0.8)' }]}>{d.date}</Text>
+                    <Text style={[styles.tripDayTitle, { color: '#fff' }]} numberOfLines={1}>{d.title}</Text>
+                  </LinearGradient>
+                ) : (
+                  <View style={styles.tripDayInner}>
+                    <Text style={[styles.tripDayNum, isPast && { color: '#666' }]}>{d.id}</Text>
+                    <Text style={[styles.tripDayDate, isPast && { color: '#444' }]}>{d.date}</Text>
+                    <Text style={[styles.tripDayTitle, isPast && { color: '#555' }]} numberOfLines={1}>{d.title}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </Animated.View>
 
-      {/* Coffee nearby */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>☕ Best Coffee Nearby</Text>
-        {coffeeNearby.map(p => (
-          <TouchableOpacity key={p.id} style={styles.listItem}
-            onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`)}>
-            <Text style={styles.listName}>{p.name}</Text>
-            <Text style={styles.listDesc}>{p.description}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {/* Food must-visits */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>🍽️ Must-Visit Food</Text>
-        {foodNearby.map(p => (
-          <TouchableOpacity key={p.id} style={styles.listItem}
-            onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`)}>
-            <Text style={styles.listName}>{p.name}</Text>
-            <Text style={styles.listDesc}>{p.whyRecommended}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      {/* Base info */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>📍 Base</Text>
-        <Text style={styles.cardBody}>6/20 Drummond Street, Edinburgh (6-8 Aug)</Text>
-        <Text style={styles.cardBody}>Nurin Cottage, Tomatin IV13 7YW (8-10 Aug)</Text>
-      </View>
-
-      {/* Group */}
-      <View style={[styles.card, { marginBottom: 12 }]}>
-        <Text style={styles.cardTitle}>👥 Travelers</Text>
-        <Text style={styles.cardBody}>Muz, Sej, Adwait, Vaidehi</Text>
-      </View>
-
-      {/* Emergency & Info */}
+      {/* ── Emergency ── */}
       <TouchableOpacity
-        style={[styles.card, styles.emergencyCard, { marginBottom: 30 }]}
-        onPress={() => navigation.navigate('Emergency')}>
-        <Text style={styles.emergencyTitle}>🚨 Emergency & Highland Info</Text>
-        <Text style={styles.emergencyDesc}>Contacts, fuel, accommodation, driving tips</Text>
+        style={styles.emergencyBtn}
+        onPress={() => navigation.navigate('Emergency')}
+        activeOpacity={0.8}
+      >
+        <View style={styles.emergencyLeft}>
+          <Text style={styles.emergencyIcon}>🚨</Text>
+          <View>
+            <Text style={styles.emergencyTitle}>Emergency & Highland Info</Text>
+            <Text style={styles.emergencyDesc}>Contacts · Fuel stops · Driving tips</Text>
+          </View>
+        </View>
+        <Text style={styles.emergencyArrow}>›</Text>
       </TouchableOpacity>
+
+      <View style={{ height: 40 }} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0f0f1a' },
-  hero: { alignItems: 'center', paddingVertical: 24 },
-  heroEmoji: { fontSize: 48 },
-  heroTitle: { fontSize: 26, fontWeight: 'bold', color: '#fff', marginTop: 6 },
-  heroCountdown: { fontSize: 16, color: '#ff6b35', marginTop: 6 },
-  heroDayBadge: {
-    fontSize: 14, color: '#fff', marginTop: 8,
-    backgroundColor: '#ff6b35', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 12,
-    fontWeight: '600', overflow: 'hidden',
+
+  // Hero
+  hero: { paddingTop: 50, paddingBottom: 40, paddingHorizontal: 24, alignItems: 'center' },
+  heroInner: { alignItems: 'center', width: '100%' },
+  flag: { fontSize: 54, marginBottom: 10 },
+  heroTitle: { fontSize: 26, fontWeight: '800', color: '#fff', letterSpacing: -0.5, textAlign: 'center' },
+  heroSub: { fontSize: 13, color: 'rgba(255,255,255,0.65)', marginTop: 5, letterSpacing: 0.3 },
+  countdownBox: { marginTop: 24, alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 20, paddingHorizontal: 40, paddingVertical: 16 },
+  countdownBig: { fontSize: 72, fontWeight: '900', color: '#fff', lineHeight: 78 },
+  countdownUnit: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.7)', letterSpacing: 3 },
+  countdownHours: { fontSize: 13, color: 'rgba(255,255,255,0.5)', marginTop: 4 },
+  dayBox: { marginTop: 20, backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 14, paddingHorizontal: 24, paddingVertical: 12, alignItems: 'center' },
+  dayNum: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.65)', letterSpacing: 2.5 },
+  dayTitle: { fontSize: 20, fontWeight: '800', color: '#fff', marginTop: 2 },
+  doneText: { marginTop: 20, fontSize: 16, color: 'rgba(255,255,255,0.8)', fontStyle: 'italic' },
+
+  // What's Next
+  nextWrap: { marginHorizontal: 16, marginTop: 14 },
+  nextCard: { borderRadius: 16, padding: 18 },
+  nextLabel: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.75)', letterSpacing: 2 },
+  nextTitle: { fontSize: 22, fontWeight: '800', color: '#fff', marginTop: 6 },
+  nextTime: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.75)', marginTop: 4 },
+
+  // Section
+  section: { marginHorizontal: 16, marginTop: 26 },
+  sectionLabel: { fontSize: 11, fontWeight: '700', color: '#666', letterSpacing: 2, marginBottom: 12 },
+
+  // Quick Actions
+  quickRow: { flexDirection: 'row', gap: 10 },
+  quickBtn: { flex: 1, borderRadius: 16, overflow: 'hidden' },
+  quickGrad: { paddingVertical: 16, alignItems: 'center', borderRadius: 16 },
+  quickEmoji: { fontSize: 26 },
+  quickLabel: { fontSize: 11, color: '#bbb', marginTop: 5, fontWeight: '600', letterSpacing: 0.3 },
+
+  // Crew
+  crewCard: { marginHorizontal: 16, marginTop: 24, borderRadius: 16, overflow: 'hidden' },
+  crewGrad: { padding: 18, borderRadius: 16 },
+  crewHeading: { fontSize: 15, fontWeight: '700', color: '#fff', marginBottom: 12 },
+  crewRow: { flexDirection: 'row', gap: 8, marginBottom: 12, flexWrap: 'wrap' },
+  crewPill: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7 },
+  crewName: { fontSize: 13, fontWeight: '700', color: '#fff' },
+  crewAddr: { fontSize: 12, color: '#888' },
+
+  // Trip day strip
+  tripDayPill: { marginRight: 10, borderRadius: 14, overflow: 'hidden', width: 100 },
+  tripDayPast: { opacity: 0.45 },
+  tripDayToday: {},
+  tripDayGrad: { padding: 12, borderRadius: 14 },
+  tripDayInner: { padding: 12, backgroundColor: '#1a1a2e', borderRadius: 14 },
+  tripDayNum: { fontSize: 22, fontWeight: '800', color: '#ff6b35' },
+  tripDayDate: { fontSize: 11, color: '#aaa', marginTop: 1 },
+  tripDayTitle: { fontSize: 11, fontWeight: '600', color: '#ccc', marginTop: 4 },
+
+  // Emergency
+  emergencyBtn: {
+    marginHorizontal: 16, marginTop: 24, backgroundColor: '#160808',
+    borderRadius: 16, padding: 16,
+    borderWidth: 1, borderColor: '#ff3333',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
-  nextCard: {
-    backgroundColor: '#ff6b35', marginHorizontal: 16, marginBottom: 12,
-    borderRadius: 14, padding: 16, alignItems: 'center',
-  },
-  nextLabel: { fontSize: 11, color: '#ffe0d0', fontWeight: '700', letterSpacing: 1 },
-  nextTitle: { fontSize: 18, fontWeight: '700', color: '#fff', marginTop: 6 },
-  nextTime: { fontSize: 14, color: '#ffe0d0', marginTop: 4 },
-  card: {
-    backgroundColor: '#1a1a2e', marginHorizontal: 16, marginBottom: 12,
-    borderRadius: 12, padding: 16,
-  },
-  cardTitle: { fontSize: 16, fontWeight: '600', color: '#ff6b35', marginBottom: 8 },
-  cardBody: { fontSize: 14, color: '#ddd', lineHeight: 20 },
-  cardNote: { fontSize: 12, color: '#888', marginTop: 6 },
-  countdownBig: { fontSize: 56, fontWeight: '800', color: '#ff6b35', textAlign: 'center' },
-  quickRow: {
-    flexDirection: 'row', justifyContent: 'space-around',
-    marginHorizontal: 16, marginBottom: 12,
-  },
-  quickBtn: { alignItems: 'center', padding: 12, backgroundColor: '#1a1a2e', borderRadius: 12, width: 75 },
-  quickEmoji: { fontSize: 24 },
-  quickLabel: { fontSize: 10, color: '#aaa', marginTop: 4 },
-  listItem: { marginBottom: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: '#2d2d44' },
-  listName: { fontSize: 14, fontWeight: '600', color: '#fff' },
-  listDesc: { fontSize: 12, color: '#aaa', marginTop: 2 },
-  emergencyCard: { backgroundColor: '#2d1a1a', borderWidth: 1, borderColor: '#ff4444' },
-  emergencyTitle: { fontSize: 16, fontWeight: '700', color: '#ff6b35' },
-  emergencyDesc: { fontSize: 12, color: '#aaa', marginTop: 4 },
+  emergencyLeft: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  emergencyIcon: { fontSize: 30 },
+  emergencyTitle: { fontSize: 15, fontWeight: '700', color: '#ff6b35' },
+  emergencyDesc: { fontSize: 12, color: '#888', marginTop: 2 },
+  emergencyArrow: { fontSize: 32, color: '#ff3333', fontWeight: '300' },
 });
