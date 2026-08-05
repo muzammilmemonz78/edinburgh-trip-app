@@ -56,9 +56,9 @@ function getNextStop(dayId: number) {
 }
 
 const TYPE_ACCENT: Record<string, string> = {
-  food: '#f59e0b', drive: '#3b82f6', transport: '#3b82f6',
-  viewpoint: '#22c55e', activity: '#a855f7', show: '#ec4899',
-  landmark: '#ff6b35', accommodation: '#6366f1',
+  food: '#FF9F0A', drive: '#5B8DEF', transport: '#5B8DEF',
+  viewpoint: '#34C759', activity: '#BF5AF2', show: '#FF375F',
+  landmark: '#FF6B35', accommodation: '#5E5CE6',
 };
 
 export default function TodayScreen() {
@@ -66,13 +66,13 @@ export default function TodayScreen() {
   const [nextStop, setNextStop] = useState(getNextStop(getTripDay()));
   const [hoursUntil, setHoursUntil] = useState(getHoursUntil());
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(30)).current;
+  const slideAnim = useRef(new Animated.Value(20)).current;
   const navigation = useNavigation<any>();
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 700, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 0, duration: 700, useNativeDriver: true }),
+      Animated.timing(fadeAnim, { toValue: 1, duration: 900, useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 900, useNativeDriver: true }),
     ]).start();
 
     const interval = setInterval(() => {
@@ -90,11 +90,11 @@ export default function TodayScreen() {
   const isAfter = tripDay > 5;
   const currentDay = TRIP_DAYS.find(d => d.id === tripDay);
   const weatherLoc = isDuring ? (currentDay?.location ?? 'Edinburgh') : 'Edinburgh';
-  const nextAccent = nextStop ? (TYPE_ACCENT[nextStop.type] || '#ff6b35') : '#ff6b35';
+  const nextAccent = nextStop ? (TYPE_ACCENT[nextStop.type] || '#FF6B35') : '#FF6B35';
 
   const heroColors: [string, string, string] = isDuring
-    ? ['#1f0800', '#8a2500', '#ff6b35']
-    : ['#06060f', '#0f0f2e', '#1a1040'];
+    ? ['#0f0600', '#1a0800', '#050510']
+    : ['#0a0a1a', '#0f0f28', '#050510'];
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -166,7 +166,7 @@ export default function TodayScreen() {
             { emoji: '🚨', label: 'Help',     action: () => navigation.navigate('Emergency') },
           ].map((b, i) => (
             <TouchableOpacity key={i} style={styles.quickBtn} onPress={b.action} activeOpacity={0.7}>
-              <LinearGradient colors={['#1e1e38', '#2d2d4e']} style={styles.quickGrad}>
+              <LinearGradient colors={['#0c0c24', '#14142e']} style={styles.quickGrad}>
                 <Text style={styles.quickEmoji}>{b.emoji}</Text>
                 <Text style={styles.quickLabel}>{b.label}</Text>
               </LinearGradient>
@@ -177,11 +177,11 @@ export default function TodayScreen() {
 
       {/* ── Crew ── */}
       <Animated.View style={[styles.crewCard, { opacity: fadeAnim }]}>
-        <LinearGradient colors={['#1a1a2e', '#20203e']} style={styles.crewGrad}>
+        <LinearGradient colors={['#0c0c1e', '#10102a']} style={styles.crewGrad}>
           <Text style={styles.crewHeading}>👥  The Crew</Text>
           <View style={styles.crewRow}>
             {['Muz', 'Sej', 'Adwait', 'Vaidehi'].map((name, i) => (
-              <LinearGradient key={i} colors={['#ff6b35', '#ff4500']} style={styles.crewPill}>
+              <LinearGradient key={i} colors={['rgba(255,122,69,0.35)', 'rgba(255,87,34,0.2)']} style={styles.crewPill}>
                 <Text style={styles.crewName}>{name}</Text>
               </LinearGradient>
             ))}
@@ -205,16 +205,16 @@ export default function TodayScreen() {
                 activeOpacity={0.75}
               >
                 {isToday ? (
-                  <LinearGradient colors={['#ff6b35', '#ff4500']} style={styles.tripDayGrad}>
+                  <LinearGradient colors={['#FF7A45', '#FF5722']} style={styles.tripDayGrad}>
                     <Text style={[styles.tripDayNum, { color: '#fff' }]}>{d.id}</Text>
-                    <Text style={[styles.tripDayDate, { color: 'rgba(255,255,255,0.8)' }]}>{d.date}</Text>
+                    <Text style={[styles.tripDayDate, { color: 'rgba(255,255,255,0.75)' }]}>{d.date}</Text>
                     <Text style={[styles.tripDayTitle, { color: '#fff' }]} numberOfLines={1}>{d.title}</Text>
                   </LinearGradient>
                 ) : (
                   <View style={styles.tripDayInner}>
-                    <Text style={[styles.tripDayNum, isPast && { color: '#666' }]}>{d.id}</Text>
-                    <Text style={[styles.tripDayDate, isPast && { color: '#444' }]}>{d.date}</Text>
-                    <Text style={[styles.tripDayTitle, isPast && { color: '#555' }]} numberOfLines={1}>{d.title}</Text>
+                    <Text style={[styles.tripDayNum, isPast && { color: '#3a3a3c' }]}>{d.id}</Text>
+                    <Text style={[styles.tripDayDate, isPast && { color: '#2c2c2e' }]}>{d.date}</Text>
+                    <Text style={[styles.tripDayTitle, isPast && { color: '#3a3a3c' }]} numberOfLines={1}>{d.title}</Text>
                   </View>
                 )}
               </TouchableOpacity>
@@ -245,70 +245,74 @@ export default function TodayScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f0f1a' },
+  container: { flex: 1, backgroundColor: '#050510' },
 
   // Hero
-  hero: { paddingTop: 50, paddingBottom: 40, paddingHorizontal: 24, alignItems: 'center' },
+  hero: { paddingTop: 52, paddingBottom: 44, paddingHorizontal: 24, alignItems: 'center' },
   heroInner: { alignItems: 'center', width: '100%' },
-  flag: { fontSize: 54, marginBottom: 10 },
-  heroTitle: { fontSize: 26, fontWeight: '800', color: '#fff', letterSpacing: -0.5, textAlign: 'center' },
-  heroSub: { fontSize: 13, color: 'rgba(255,255,255,0.65)', marginTop: 5, letterSpacing: 0.3 },
-  countdownBox: { marginTop: 24, alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 20, paddingHorizontal: 40, paddingVertical: 16 },
-  countdownBig: { fontSize: 72, fontWeight: '900', color: '#fff', lineHeight: 78 },
-  countdownUnit: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.7)', letterSpacing: 3 },
-  countdownHours: { fontSize: 13, color: 'rgba(255,255,255,0.5)', marginTop: 4 },
-  dayBox: { marginTop: 20, backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 14, paddingHorizontal: 24, paddingVertical: 12, alignItems: 'center' },
-  dayNum: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.65)', letterSpacing: 2.5 },
-  dayTitle: { fontSize: 20, fontWeight: '800', color: '#fff', marginTop: 2 },
-  doneText: { marginTop: 20, fontSize: 16, color: 'rgba(255,255,255,0.8)', fontStyle: 'italic' },
+  flag: { fontSize: 50, marginBottom: 10 },
+  heroTitle: { fontSize: 30, fontWeight: '800', color: '#F2F2F7', letterSpacing: -1, textAlign: 'center' },
+  heroSub: { fontSize: 13, color: 'rgba(242,242,247,0.5)', marginTop: 6, letterSpacing: 0.3 },
+  countdownBox: { marginTop: 28, alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 24, paddingHorizontal: 44, paddingVertical: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  countdownBig: { fontSize: 80, fontWeight: '200', color: '#F2F2F7', lineHeight: 86 },
+  countdownUnit: { fontSize: 11, fontWeight: '600', color: 'rgba(242,242,247,0.6)', letterSpacing: 2.5 },
+  countdownHours: { fontSize: 12, color: 'rgba(242,242,247,0.4)', marginTop: 4 },
+  dayBox: { marginTop: 22, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 16, paddingHorizontal: 26, paddingVertical: 14, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  dayNum: { fontSize: 11, fontWeight: '600', color: 'rgba(242,242,247,0.55)', letterSpacing: 2.5 },
+  dayTitle: { fontSize: 20, fontWeight: '800', color: '#F2F2F7', marginTop: 3, letterSpacing: -0.5 },
+  doneText: { marginTop: 20, fontSize: 15, color: 'rgba(242,242,247,0.7)', fontStyle: 'italic' },
 
   // What's Next
-  nextWrap: { marginHorizontal: 16, marginTop: 14 },
-  nextCard: { borderRadius: 16, padding: 18 },
-  nextLabel: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.75)', letterSpacing: 2 },
-  nextTitle: { fontSize: 22, fontWeight: '800', color: '#fff', marginTop: 6 },
-  nextTime: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.75)', marginTop: 4 },
+  nextWrap: { marginHorizontal: 20, marginTop: 16 },
+  nextCard: { borderRadius: 20, padding: 18 },
+  nextLabel: { fontSize: 10, fontWeight: '600', color: 'rgba(255,255,255,0.7)', letterSpacing: 2.5 },
+  nextTitle: { fontSize: 21, fontWeight: '800', color: '#fff', marginTop: 6, letterSpacing: -0.5 },
+  nextTime: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.7)', marginTop: 4 },
 
   // Section
-  section: { marginHorizontal: 16, marginTop: 26 },
-  sectionLabel: { fontSize: 11, fontWeight: '700', color: '#666', letterSpacing: 2, marginBottom: 12 },
+  section: { marginHorizontal: 20, marginTop: 32 },
+  sectionLabel: { fontSize: 11, fontWeight: '600', color: '#48484A', letterSpacing: 2.5, marginBottom: 14, textTransform: 'uppercase' },
 
   // Quick Actions
   quickRow: { flexDirection: 'row', gap: 10 },
-  quickBtn: { flex: 1, borderRadius: 16, overflow: 'hidden' },
-  quickGrad: { paddingVertical: 16, alignItems: 'center', borderRadius: 16 },
-  quickEmoji: { fontSize: 26 },
-  quickLabel: { fontSize: 11, color: '#bbb', marginTop: 5, fontWeight: '600', letterSpacing: 0.3 },
+  quickBtn: { flex: 1, borderRadius: 20, overflow: 'hidden' },
+  quickGrad: { paddingVertical: 18, alignItems: 'center', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)' },
+  quickEmoji: { fontSize: 24 },
+  quickLabel: { fontSize: 10, color: '#8E8E93', marginTop: 6, fontWeight: '600', letterSpacing: 0.5 },
 
   // Crew
-  crewCard: { marginHorizontal: 16, marginTop: 24, borderRadius: 16, overflow: 'hidden' },
-  crewGrad: { padding: 18, borderRadius: 16 },
-  crewHeading: { fontSize: 15, fontWeight: '700', color: '#fff', marginBottom: 12 },
-  crewRow: { flexDirection: 'row', gap: 8, marginBottom: 12, flexWrap: 'wrap' },
-  crewPill: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7 },
-  crewName: { fontSize: 13, fontWeight: '700', color: '#fff' },
-  crewAddr: { fontSize: 12, color: '#888' },
+  crewCard: { marginHorizontal: 20, marginTop: 14, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)' },
+  crewGrad: { padding: 18, borderRadius: 20 },
+  crewHeading: { fontSize: 14, fontWeight: '700', color: '#F2F2F7', marginBottom: 14 },
+  crewRow: { flexDirection: 'row', gap: 10, marginBottom: 14, flexWrap: 'wrap' },
+  crewPill: { borderRadius: 24, paddingHorizontal: 16, paddingVertical: 8, borderWidth: 1, borderColor: 'rgba(255,107,53,0.25)' },
+  crewName: { fontSize: 13, fontWeight: '700', color: '#F2F2F7' },
+  crewAddr: { fontSize: 12, color: '#8E8E93' },
 
   // Trip day strip
-  tripDayPill: { marginRight: 10, borderRadius: 14, overflow: 'hidden', width: 100 },
-  tripDayPast: { opacity: 0.45 },
+  tripDayPill: { marginRight: 10, borderRadius: 20, overflow: 'hidden', width: 100 },
+  tripDayPast: { opacity: 0.35 },
   tripDayToday: {},
-  tripDayGrad: { padding: 12, borderRadius: 14 },
-  tripDayInner: { padding: 12, backgroundColor: '#1a1a2e', borderRadius: 14 },
-  tripDayNum: { fontSize: 22, fontWeight: '800', color: '#ff6b35' },
-  tripDayDate: { fontSize: 11, color: '#aaa', marginTop: 1 },
-  tripDayTitle: { fontSize: 11, fontWeight: '600', color: '#ccc', marginTop: 4 },
+  tripDayGrad: {
+    padding: 14, borderRadius: 20,
+    shadowColor: '#FF6B35', shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4, shadowRadius: 8, elevation: 4,
+  },
+  tripDayInner: { padding: 14, backgroundColor: 'rgba(12,12,30,0.85)', borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)' },
+  tripDayNum: { fontSize: 21, fontWeight: '800', color: '#FF6B35' },
+  tripDayDate: { fontSize: 10, color: '#8E8E93', marginTop: 1 },
+  tripDayTitle: { fontSize: 10, fontWeight: '600', color: '#8E8E93', marginTop: 4 },
 
   // Emergency
   emergencyBtn: {
-    marginHorizontal: 16, marginTop: 24, backgroundColor: '#160808',
-    borderRadius: 16, padding: 16,
-    borderWidth: 1, borderColor: '#ff3333',
+    marginHorizontal: 20, marginTop: 32, backgroundColor: 'rgba(255,69,58,0.06)',
+    borderRadius: 20, padding: 18,
+    borderWidth: 1, borderColor: 'rgba(255,69,58,0.25)',
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   emergencyLeft: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  emergencyIcon: { fontSize: 30 },
-  emergencyTitle: { fontSize: 15, fontWeight: '700', color: '#ff6b35' },
-  emergencyDesc: { fontSize: 12, color: '#888', marginTop: 2 },
-  emergencyArrow: { fontSize: 32, color: '#ff3333', fontWeight: '300' },
+  emergencyIcon: { fontSize: 28 },
+  emergencyTitle: { fontSize: 14, fontWeight: '700', color: '#FF453A' },
+  emergencyDesc: { fontSize: 12, color: '#8E8E93', marginTop: 2 },
+  emergencyArrow: { fontSize: 30, color: '#FF453A', fontWeight: '300' },
 });

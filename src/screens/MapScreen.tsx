@@ -22,7 +22,7 @@ const DAY_ROUTES = [
     distance: 'Edinburgh',
     drive: '~1 hr total',
     url: 'https://www.google.com/maps/dir/Edinburgh+Airport/Edinburgh+Waverley+Station/6+Drummond+Street+Edinburgh/The+Real+Mary+Kings+Close/Arthurs+Seat',
-    gradient: ['#1f1040', '#6366f1'] as [string, string],
+    gradient: ['#0d0a20', '#5E5CE6'] as [string, string],
     center: { lat: 55.9533, lng: -3.1883 },
     zoom: 13,
   },
@@ -34,7 +34,7 @@ const DAY_ROUTES = [
     distance: 'Edinburgh',
     drive: '~30 min walking',
     url: 'https://www.google.com/maps/dir/Edinburgh+Castle/St+Giles+Cathedral/Palace+of+Holyroodhouse/Grassmarket+Edinburgh',
-    gradient: ['#1a0030', '#a855f7'] as [string, string],
+    gradient: ['#100020', '#BF5AF2'] as [string, string],
     center: { lat: 55.9495, lng: -3.1930 },
     zoom: 14,
   },
@@ -46,7 +46,7 @@ const DAY_ROUTES = [
     distance: '~280 miles',
     drive: '~7 hrs driving',
     url: 'https://www.google.com/maps/dir/Edinburgh/Tyndrum/Three+Sisters+Glencoe/Fort+William/Glen+Nevis/Fort+Augustus/Urquhart+Castle/Inverness',
-    gradient: ['#001a10', '#22c55e'] as [string, string],
+    gradient: ['#001408', '#34C759'] as [string, string],
     center: { lat: 56.8198, lng: -4.8 },
     zoom: 7,
   },
@@ -58,7 +58,7 @@ const DAY_ROUTES = [
     distance: '~220 miles',
     drive: '~9 hrs total',
     url: 'https://www.google.com/maps/dir/Inverness/Eilean+Donan+Castle/Portree+Isle+of+Skye/Old+Man+of+Storr/Kilt+Rock+Skye/Quiraing+Skye/Sligachan+Old+Bridge/Inverness',
-    gradient: ['#001828', '#3b82f6'] as [string, string],
+    gradient: ['#001020', '#5B8DEF'] as [string, string],
     center: { lat: 57.4069, lng: -6.1953 },
     zoom: 9,
   },
@@ -70,7 +70,7 @@ const DAY_ROUTES = [
     distance: '~180 miles',
     drive: '~4 hrs driving',
     url: 'https://www.google.com/maps/dir/Inverness/House+of+Bruar/Pitlochry/Glasgow+Airport',
-    gradient: ['#200a00', '#ff6b35'] as [string, string],
+    gradient: ['#150500', '#FF6B35'] as [string, string],
     center: { lat: 56.8, lng: -4.0 },
     zoom: 7,
   },
@@ -99,7 +99,7 @@ function RouteCard({ route }: { route: typeof DAY_ROUTES[0] }) {
 
       {/* Dark overlay */}
       <LinearGradient
-        colors={['rgba(10,10,20,0.3)', 'rgba(10,10,20,0.85)', 'rgba(10,10,20,0.98)']}
+        colors={['rgba(5,5,16,0.25)', 'rgba(5,5,16,0.82)', 'rgba(5,5,16,0.97)']}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
         style={styles.routeOverlay}
@@ -115,8 +115,8 @@ function RouteCard({ route }: { route: typeof DAY_ROUTES[0] }) {
 
       {/* Content */}
       <View style={styles.routeContent}>
-        <View style={styles.routeDayCircle}>
-          <Text style={styles.routeDayNum}>{route.id}</Text>
+        <View style={[styles.routeDayCircle, { borderColor: route.gradient[1] }]}>
+          <Text style={[styles.routeDayNum, { color: route.gradient[1] }]}>{route.id}</Text>
         </View>
         <View style={styles.routeInfo}>
           <Text style={styles.routeLabel}>{route.emoji}  {route.label}</Text>
@@ -144,7 +144,7 @@ export default function MapScreen() {
       {/* ── Locate Me ── */}
       <TouchableOpacity onPress={openCurrentLocation} activeOpacity={0.8}>
         <LinearGradient
-          colors={['#ff6b35', '#ff4500']}
+          colors={['#FF7A45', '#FF5722']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={styles.locateBtn}
@@ -162,7 +162,7 @@ export default function MapScreen() {
         onPress={() => Linking.openURL('https://www.google.com/maps/dir/Edinburgh/Glencoe/Fort+William/Inverness/Isle+of+Skye/Glasgow')}
         activeOpacity={0.8}
       >
-        <LinearGradient colors={['#1a1a2e', '#2d2d44']} style={styles.fullRouteBtnInner}>
+        <LinearGradient colors={['#0c0c1e', '#10102a']} style={styles.fullRouteBtnInner}>
           <View>
             <Text style={styles.fullRouteLabel}>🗺️  Full 5-Day Route</Text>
             <Text style={styles.fullRouteSub}>Edinburgh → Highlands → Skye → Glasgow</Text>
@@ -178,7 +178,7 @@ export default function MapScreen() {
       {DAY_ROUTES.map(r => <RouteCard key={r.id} route={r} />)}
 
       {/* ── Navigate Home ── */}
-      <Text style={[styles.sectionTitle, { marginTop: 28 }]}>ACCOMMODATIONS</Text>
+      <Text style={[styles.sectionTitle, { marginTop: 32 }]}>ACCOMMODATIONS</Text>
       <Text style={styles.sectionSub}>Tap to get directions</Text>
 
       {ACCOMMODATIONS.map(acc => (
@@ -188,9 +188,9 @@ export default function MapScreen() {
           onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${acc.lat},${acc.lng}`)}
           activeOpacity={0.8}
         >
-          <LinearGradient colors={['#1a1a2e', '#20203e']} style={styles.accInner}>
+          <LinearGradient colors={['#0c0c1e', '#10102a']} style={styles.accInner}>
             <View style={styles.accIcon}>
-              <Text style={{ fontSize: 22 }}>🏠</Text>
+              <Text style={{ fontSize: 20 }}>🏠</Text>
             </View>
             <View style={styles.accInfo}>
               <Text style={styles.accName}>{acc.name}</Text>
@@ -208,52 +208,60 @@ export default function MapScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f0f1a' },
+  container: { flex: 1, backgroundColor: '#050510' },
 
   // Locate btn
-  locateBtn: { margin: 16, borderRadius: 16, paddingVertical: 16, alignItems: 'center' },
-  locateText: { fontSize: 16, fontWeight: '700', color: '#fff', letterSpacing: 0.3 },
+  locateBtn: { margin: 20, borderRadius: 14, paddingVertical: 16, alignItems: 'center' },
+  locateText: { fontSize: 15, fontWeight: '700', color: '#fff', letterSpacing: 0.2 },
 
   // Full route
-  fullRouteBtn: { marginHorizontal: 16, marginBottom: 8, borderRadius: 16, overflow: 'hidden' },
-  fullRouteBtnInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderRadius: 16 },
-  fullRouteLabel: { fontSize: 15, fontWeight: '700', color: '#fff' },
-  fullRouteSub: { fontSize: 12, color: '#888', marginTop: 3 },
-  fullRouteArrow: { fontSize: 28, color: '#ff6b35' },
+  fullRouteBtn: { marginHorizontal: 20, marginBottom: 8, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)' },
+  fullRouteBtnInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 18, borderRadius: 20 },
+  fullRouteLabel: { fontSize: 14, fontWeight: '700', color: '#F2F2F7' },
+  fullRouteSub: { fontSize: 12, color: '#8E8E93', marginTop: 3 },
+  fullRouteArrow: { fontSize: 26, color: '#FF6B35' },
 
   sectionTitle: {
-    fontSize: 11, fontWeight: '700', color: '#555', letterSpacing: 2,
-    paddingHorizontal: 16, marginTop: 20, marginBottom: 4,
+    fontSize: 11, fontWeight: '600', color: '#48484A', letterSpacing: 2.5,
+    paddingHorizontal: 20, marginTop: 32, marginBottom: 4, textTransform: 'uppercase',
   },
-  sectionSub: { fontSize: 12, color: '#444', paddingHorizontal: 16, marginBottom: 10 },
+  sectionSub: { fontSize: 12, color: '#3a3a3c', paddingHorizontal: 20, marginBottom: 12 },
 
-  // Route card
-  routeCard: { marginHorizontal: 16, marginBottom: 12, borderRadius: 18, overflow: 'hidden', height: 140, elevation: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 10 },
+  // Route card — elevated floating tile
+  routeCard: {
+    marginHorizontal: 20, marginBottom: 14, borderRadius: 20, overflow: 'hidden', height: 150,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.08, shadowRadius: 20, elevation: 4,
+  },
   routeMapBg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   routeOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  routeAccentBar: { position: 'absolute', top: 0, left: 0, right: 0, height: 3 },
-  routeContent: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: 16, paddingTop: 18 },
+  routeAccentBar: { position: 'absolute', top: 0, left: 0, right: 0, height: 2 },
+  routeContent: { flex: 1, flexDirection: 'row', alignItems: 'center', padding: 20 },
   routeDayCircle: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: 'rgba(255,107,53,0.25)', borderWidth: 2, borderColor: '#ff6b35',
+    width: 46, height: 46, borderRadius: 23,
+    backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1.5,
     alignItems: 'center', justifyContent: 'center', marginRight: 14,
+    shadowColor: '#FF6B35', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 2,
   },
-  routeDayNum: { fontSize: 20, fontWeight: '900', color: '#ff6b35' },
+  routeDayNum: { fontSize: 19, fontWeight: '900' },
   routeInfo: { flex: 1 },
-  routeLabel: { fontSize: 15, fontWeight: '800', color: '#fff', letterSpacing: -0.2 },
-  routeSub: { fontSize: 12, color: '#bbb', marginTop: 3, lineHeight: 17 },
+  routeLabel: { fontSize: 14, fontWeight: '800', color: '#F2F2F7', letterSpacing: -0.3 },
+  routeSub: { fontSize: 12, color: '#8E8E93', marginTop: 3, lineHeight: 17 },
   routeMeta: { flexDirection: 'row', gap: 6, marginTop: 8 },
-  routeMetaPill: { backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  routeMetaText: { fontSize: 10, color: '#ccc', fontWeight: '500' },
-  routeArrow: { fontSize: 32, color: '#ff6b35', fontWeight: '300', marginLeft: 8 },
+  routeMetaPill: { backgroundColor: 'rgba(255,255,255,0.08)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  routeMetaText: { fontSize: 10, color: '#8E8E93', fontWeight: '500' },
+  routeArrow: { fontSize: 28, color: '#8E8E93', fontWeight: '300', marginLeft: 8 },
 
   // Accommodation
-  accCard: { marginHorizontal: 16, marginBottom: 10, borderRadius: 16, overflow: 'hidden' },
-  accInner: { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 14 },
-  accIcon: { width: 44, height: 44, backgroundColor: '#2d2d44', borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  accCard: {
+    marginHorizontal: 20, marginBottom: 14, borderRadius: 20, overflow: 'hidden',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
+  },
+  accInner: { flexDirection: 'row', alignItems: 'center', padding: 18, gap: 14 },
+  accIcon: { width: 44, height: 44, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   accInfo: { flex: 1 },
-  accName: { fontSize: 15, fontWeight: '700', color: '#fff' },
-  accAddr: { fontSize: 12, color: '#aaa', marginTop: 3 },
-  accDates: { fontSize: 11, color: '#ff6b35', marginTop: 2, fontWeight: '600' },
-  accArrow: { fontSize: 28, color: '#ff6b35' },
+  accName: { fontSize: 14, fontWeight: '700', color: '#F2F2F7' },
+  accAddr: { fontSize: 12, color: '#8E8E93', marginTop: 3 },
+  accDates: { fontSize: 11, color: '#FF6B35', marginTop: 2, fontWeight: '600' },
+  accArrow: { fontSize: 26, color: '#8E8E93' },
 });

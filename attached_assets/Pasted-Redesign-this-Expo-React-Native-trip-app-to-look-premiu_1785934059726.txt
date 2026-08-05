@@ -1,0 +1,69 @@
+Redesign this Expo React Native trip app to look premium, modern, and native (2026 Wanderlog/Flighty quality). Only modify styling. Do NOT change any logic, data, navigation, or file structure.
+
+Hard constraints
+Do NOT add, remove, rename, or restructure any files or folders
+Do NOT change any imports of data files, navigation logic, or feature behaviour
+Only modify StyleSheet.create() blocks, inline styles, color values, spacing, typography, border radius, shadows, gradients, and layout props
+Keep expo-linear-gradient usage (already a dependency)
+Do NOT install new packages
+Design direction
+Color system (update 
+theme.ts
+ and all screens)
+Background: deep ink black #050510 (not grey-black)
+Card surfaces: #0c0c1e with very subtle 1px border rgba(255,255,255,0.04)
+Accent: warm sunset orange #FF6B35 stays, but use it sparingly (CTAs only, not everywhere)
+Secondary accent: soft blue #5B8DEF for informational elements
+Text: primary #F2F2F7, secondary #8E8E93, tertiary #48484A
+Success: #34C759, Warning: #FF9F0A, Danger: #FF453A
+Typography
+Use system font weights aggressively: 800 for hero titles, 700 for section headers, 500 for body, 400 for captions
+Hero titles: 28-32px, letter-spacing -1
+Section labels: 11px, weight 600, letter-spacing 2.5, uppercase, color tertiary
+Body: 14-15px, line-height 22
+Reduce ALL font sizes by ~1px across the board (looks more refined on mobile)
+Spacing and rhythm
+Global horizontal margin: 20px (not 16)
+Card padding: 18px (not 14)
+Section gap between cards: 14px
+Between sections: 32px
+Border radius: cards 20px, buttons 14px, badges 10px, pills 24px (full round)
+No sharp corners anywhere
+Cards and surfaces
+Cards should feel like frosted glass: backgroundColor: 'rgba(12,12,30,0.85)' with borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)'
+Remove heavy box shadows. Replace with very subtle elevation: shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: {width: 0, height: 8}
+Accent-colored left borders on timeline cards should be 2px (thinner, more refined)
+Gradients
+Hero gradients: 3-stop, subtle. e.g. ['#0a0a1a', '#0f0f28', '#050510']
+Button gradients: softer. ['#FF7A45', '#FF5722'] not ['#ff6b35', '#ff4500']
+Background gradients should be barely perceptible, not dramatic
+Tab bar
+Background: #080812 (almost black)
+Inactive icons: #48484A
+Active icon: #FF6B35
+Remove top border entirely (use shadow instead: shadowColor: '#000', shadowOffset: {width: 0, height: -4}, shadowOpacity: 0.3, shadowRadius: 12)
+Height: 72px, padding bottom 10
+Labels: 9px, weight 600
+Animations and transitions (within existing Animated usage)
+Fade-in duration: slow down to 900ms (currently 700)
+Slide-up: 20px translateY (currently 30, too jumpy)
+Specific screen notes
+TodayScreen: The countdown number should be massive (80px), ultra-thin weight (100 or 200). Feels premium, like a luxury watch face. The crew pills should have more spacing, softer gradient.
+
+PlanScreen: Day selector pills at top should have more breathing room (gap 12, pill width 68). The active pill gradient should glow subtly (add a shadow with the accent color: shadowColor: '#FF6B35', shadowRadius: 8, shadowOpacity: 0.4). Stop cards: thinner left border (2px), more internal padding (18px).
+
+ExploreScreen: Place cards should breathe more. Add 2px letter-spacing on category labels. Priority badges (Must Visit, etc) should be pill-shaped with full-round radius.
+
+MapScreen: Route cards should feel like elevated floating tiles. More vertical padding (20px). The day circle should have a blur/glow behind it.
+
+WalletScreen: Booking cards should have rounded corners 20px. The accent strip at top of each card: 2px height (thinner). More vertical gap between cards (14px).
+
+TicketsScreen: Ticket cards should feel like real tickets. Add a subtle dashed border or perforated-line visual between the left emoji section and the info section.
+
+Overall feel
+Think iOS 19 meets Flighty meets Linear: dark, spacious, typographically precise
+Every element should have generous whitespace around it
+Nothing should feel cramped or busy
+Transitions between sections should feel smooth and airy
+Reduce visual noise: fewer colors per screen, more negative space
+The app should feel like opening a luxury travel concierge, not a utilitarian web dashboard

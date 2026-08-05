@@ -1,37 +1,37 @@
-// Shared design tokens for consistent premium feel
+// Shared design tokens — premium dark system (2026 refresh)
 export const COLORS = {
-  bg: '#0f0f1a',
-  card: '#1a1a2e',
-  cardElevated: '#222240',
-  border: '#2d2d44',
-  accent: '#ff6b35',
-  accentLight: '#ffe0d0',
+  bg: '#050510',
+  card: '#0c0c1e',
+  cardElevated: '#10102a',
+  border: 'rgba(255,255,255,0.04)',
+  accent: '#FF6B35',
+  accentLight: 'rgba(255,107,53,0.15)',
   accentDark: '#cc5528',
-  text: '#ffffff',
-  textSecondary: '#cccccc',
-  textMuted: '#888888',
-  textDim: '#666666',
-  success: '#22c55e',
-  info: '#3b82f6',
-  warning: '#f59e0b',
-  danger: '#ef4444',
-  purple: '#a855f7',
+  text: '#F2F2F7',
+  textSecondary: '#8E8E93',
+  textMuted: '#48484A',
+  textDim: '#3a3a3c',
+  success: '#34C759',
+  info: '#5B8DEF',
+  warning: '#FF9F0A',
+  danger: '#FF453A',
+  purple: '#BF5AF2',
 };
 
 export const SHADOWS = {
   card: {
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
     elevation: 3,
   },
   elevated: {
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 24,
+    elevation: 5,
   },
 };
 
@@ -45,18 +45,18 @@ export const SPACING = {
 };
 
 export const RADIUS = {
-  sm: 8,
-  md: 12,
-  lg: 16,
+  sm: 10,
+  md: 14,
+  lg: 20,
   xl: 20,
   pill: 24,
 };
 
 export const FONTS = {
-  h1: { fontSize: 26, fontWeight: '800' as const },
-  h2: { fontSize: 20, fontWeight: '700' as const },
-  h3: { fontSize: 16, fontWeight: '600' as const },
-  body: { fontSize: 14, lineHeight: 20 },
-  caption: { fontSize: 12, lineHeight: 16 },
-  tiny: { fontSize: 10 },
+  h1: { fontSize: 28, fontWeight: '800' as const, letterSpacing: -1 },
+  h2: { fontSize: 19, fontWeight: '700' as const },
+  h3: { fontSize: 15, fontWeight: '600' as const },
+  body: { fontSize: 14, lineHeight: 22 },
+  caption: { fontSize: 11, lineHeight: 16 },
+  tiny: { fontSize: 9 },
 };

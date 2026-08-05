@@ -22,10 +22,10 @@ const CATEGORIES: (PlaceCategory | 'All')[] = [
 ];
 
 const PRIORITY_GRADIENT: Record<string, [string, string]> = {
-  'Must Visit':         ['#ff6b35', '#ff4500'],
-  'Highly Recommended': ['#3b82f6', '#1d4ed8'],
-  'Worth It':           ['#22c55e', '#16a34a'],
-  'If Time Allows':     ['#64748b', '#475569'],
+  'Must Visit':         ['#FF7A45', '#FF5722'],
+  'Highly Recommended': ['#4a7de8', '#2563d4'],
+  'Worth It':           ['#2db350', '#1a9440'],
+  'If Time Allows':     ['#48484A', '#3a3a3c'],
 };
 
 const CITY_EMOJI: Record<string, string> = {
@@ -39,7 +39,7 @@ const CITY_EMOJI: Record<string, string> = {
 
 function PlaceCard({ item, onPress, onMaps }: { item: Place; onPress: () => void; onMaps: () => void }) {
   const [imgError, setImgError] = useState(false);
-  const gradColors = PRIORITY_GRADIENT[item.priority] || ['#444', '#222'];
+  const gradColors = PRIORITY_GRADIENT[item.priority] || ['#48484A', '#3a3a3c'];
   const hasMap = item.lat && item.lng && !imgError;
 
   return (
@@ -52,12 +52,12 @@ function PlaceCard({ item, onPress, onMaps }: { item: Place; onPress: () => void
           onError={() => setImgError(true)}
         />
       ) : (
-        <LinearGradient colors={['#1a1a2e', '#0f0f1a']} style={styles.cardBg} />
+        <LinearGradient colors={['#0c0c1e', '#050510']} style={styles.cardBg} />
       )}
 
       {/* Dark gradient overlay */}
       <LinearGradient
-        colors={['rgba(15,15,26,0)', 'rgba(15,15,26,0.6)', 'rgba(15,15,26,0.97)']}
+        colors={['rgba(5,5,16,0)', 'rgba(5,5,16,0.55)', 'rgba(5,5,16,0.97)']}
         style={styles.overlay}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 1 }}
@@ -160,7 +160,7 @@ export default function ExploreScreen() {
             style={styles.filterWrap}
           >
             {activeCategory === cat ? (
-              <LinearGradient colors={['#ff6b35', '#ff4500']} style={styles.filterPillActive}>
+              <LinearGradient colors={['#FF7A45', '#FF5722']} style={styles.filterPillActive}>
                 <Text style={styles.filterTextActive}>{cat}</Text>
               </LinearGradient>
             ) : (
@@ -194,63 +194,69 @@ export default function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f0f1a' },
+  container: { flex: 1, backgroundColor: '#050510' },
 
   // Filter bar
-  filterBar: { maxHeight: 56, borderBottomWidth: 1, borderBottomColor: '#1e1e38' },
-  filterContent: { paddingHorizontal: 14, paddingVertical: 10, gap: 8, alignItems: 'center' },
+  filterBar: { maxHeight: 58, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)' },
+  filterContent: { paddingHorizontal: 16, paddingVertical: 10, gap: 8, alignItems: 'center' },
   filterWrap: {},
   filterPill: {
-    paddingHorizontal: 14, paddingVertical: 7,
-    backgroundColor: '#1a1a2e', borderRadius: 20,
+    paddingHorizontal: 16, paddingVertical: 8,
+    backgroundColor: 'rgba(12,12,30,0.85)', borderRadius: 24,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
   },
-  filterPillActive: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20 },
-  filterText: { fontSize: 13, color: '#777', fontWeight: '500' },
+  filterPillActive: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 24 },
+  filterText: { fontSize: 13, color: '#48484A', fontWeight: '500' },
   filterTextActive: { fontSize: 13, color: '#fff', fontWeight: '700' },
 
-  countText: { fontSize: 12, color: '#555', paddingHorizontal: 16, paddingVertical: 8, letterSpacing: 0.5 },
+  countText: { fontSize: 11, color: '#48484A', paddingHorizontal: 20, paddingVertical: 10, letterSpacing: 0.5 },
 
-  listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 14 },
+  listContent: { paddingHorizontal: 20, paddingBottom: 24, gap: 14 },
 
   // Card
-  card: { borderRadius: 18, overflow: 'hidden', backgroundColor: '#1a1a2e', elevation: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 10 },
+  card: {
+    borderRadius: 20, overflow: 'hidden', backgroundColor: '#0c0c1e',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.08, shadowRadius: 20, elevation: 3,
+  },
   cardBg: { width: '100%', height: 160, position: 'absolute', top: 0, left: 0 },
   overlay: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
 
   // Badges (top)
-  badgeRow: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, paddingBottom: 0 },
-  priorityBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
+  badgeRow: { flexDirection: 'row', justifyContent: 'space-between', padding: 14, paddingBottom: 0 },
+  priorityBadge: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 24 },
   priorityText: { fontSize: 10, fontWeight: '700', color: '#fff', letterSpacing: 0.5 },
-  cityBadge: { backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
-  cityText: { fontSize: 10, fontWeight: '600', color: '#ddd' },
+  cityBadge: { backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 24 },
+  cityText: { fontSize: 10, fontWeight: '600', color: '#F2F2F7' },
 
   // Body (bottom, after ~140px space for the map)
-  cardBody: { marginTop: 120, padding: 14, paddingTop: 0 },
+  cardBody: { marginTop: 120, padding: 18, paddingTop: 0 },
   catRow: { flexDirection: 'row', gap: 6, marginBottom: 8, flexWrap: 'wrap' },
-  catChip: { backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  catText: { fontSize: 10, color: '#ccc', fontWeight: '500' },
-  placeName: { fontSize: 20, fontWeight: '800', color: '#fff', letterSpacing: -0.3, marginBottom: 5 },
-  placeDesc: { fontSize: 13, color: '#bbb', lineHeight: 19, marginBottom: 8 },
+  catChip: { backgroundColor: 'rgba(255,255,255,0.08)', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10 },
+  catText: { fontSize: 10, color: '#8E8E93', fontWeight: '500', letterSpacing: 2 },
+  placeName: { fontSize: 19, fontWeight: '800', color: '#F2F2F7', letterSpacing: -0.5, marginBottom: 4 },
+  placeDesc: { fontSize: 13, color: '#8E8E93', lineHeight: 20, marginBottom: 8 },
 
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' },
-  pricePill: { backgroundColor: '#2d2d44', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  priceText: { fontSize: 11, color: '#f59e0b', fontWeight: '700' },
-  mentionPill: { backgroundColor: '#1e2a1e', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  mentionText: { fontSize: 10, color: '#22c55e', fontWeight: '600' },
-  sourceBadge: { backgroundColor: '#1a2030', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  sourceText: { fontSize: 10, color: '#6b92c4', fontWeight: '500' },
+  pricePill: { backgroundColor: 'rgba(255,159,10,0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
+  priceText: { fontSize: 11, color: '#FF9F0A', fontWeight: '700' },
+  mentionPill: { backgroundColor: 'rgba(52,199,89,0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
+  mentionText: { fontSize: 10, color: '#34C759', fontWeight: '600' },
+  sourceBadge: { backgroundColor: 'rgba(91,141,239,0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
+  sourceText: { fontSize: 10, color: '#5B8DEF', fontWeight: '500' },
 
-  why: { fontSize: 12, color: '#888', fontStyle: 'italic', marginBottom: 12, lineHeight: 16 },
+  why: { fontSize: 12, color: '#48484A', fontStyle: 'italic', marginBottom: 14, lineHeight: 17 },
 
   actionRow: { flexDirection: 'row', gap: 8 },
   mapsBtn: {
-    flex: 1, backgroundColor: '#ff6b35', paddingVertical: 11,
-    borderRadius: 12, alignItems: 'center',
+    flex: 1, backgroundColor: '#FF6B35', paddingVertical: 12,
+    borderRadius: 14, alignItems: 'center',
   },
   mapsBtnText: { fontSize: 13, fontWeight: '700', color: '#fff' },
   detailBtn: {
-    paddingVertical: 11, paddingHorizontal: 18,
-    backgroundColor: '#2d2d44', borderRadius: 12, alignItems: 'center',
+    paddingVertical: 12, paddingHorizontal: 18,
+    backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 14, alignItems: 'center',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
   },
-  detailBtnText: { fontSize: 13, fontWeight: '600', color: '#ccc' },
+  detailBtnText: { fontSize: 13, fontWeight: '600', color: '#8E8E93' },
 });

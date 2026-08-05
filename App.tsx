@@ -30,21 +30,25 @@ function TabNavigator() {
           else if (route.name === 'Wallet') iconName = 'wallet';
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#ff6b35',
-        tabBarInactiveTintColor: '#666',
+        tabBarActiveTintColor: '#FF6B35',
+        tabBarInactiveTintColor: '#48484A',
         tabBarShowLabel: true,
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '600', marginBottom: 2 },
+        tabBarLabelStyle: { fontSize: 9, fontWeight: '600', marginBottom: 2 },
         tabBarStyle: {
-          backgroundColor: '#1a1a2e',
-          borderTopColor: '#2d2d44',
-          borderTopWidth: 0.5,
-          paddingBottom: 6,
+          backgroundColor: '#080812',
+          borderTopWidth: 0,
+          paddingBottom: 10,
           paddingTop: 6,
-          height: 64,
+          height: 72,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.3,
+          shadowRadius: 12,
+          elevation: 16,
         },
-        headerStyle: { backgroundColor: '#0f0f1a', shadowColor: 'transparent', elevation: 0 },
-        headerTintColor: '#fff',
-        headerTitleStyle: { fontWeight: '700', fontSize: 18 },
+        headerStyle: { backgroundColor: '#050510', shadowColor: 'transparent', elevation: 0 },
+        headerTintColor: '#F2F2F7',
+        headerTitleStyle: { fontWeight: '700', fontSize: 17 },
         headerShadowVisible: false,
       })}
     >
@@ -74,8 +78,8 @@ export default function App() {
             component={PlaceDetailScreen}
             options={{
               headerShown: true,
-              headerStyle: { backgroundColor: '#1a1a2e' },
-              headerTintColor: '#fff',
+              headerStyle: { backgroundColor: '#0c0c1e' },
+              headerTintColor: '#F2F2F7',
               headerTitle: '',
             }}
           />
@@ -84,8 +88,8 @@ export default function App() {
             component={EmergencyScreen}
             options={{
               headerShown: true,
-              headerStyle: { backgroundColor: '#1a1a2e' },
-              headerTintColor: '#fff',
+              headerStyle: { backgroundColor: '#0c0c1e' },
+              headerTintColor: '#F2F2F7',
               headerTitle: 'Emergency & Info',
             }}
           />
@@ -94,8 +98,8 @@ export default function App() {
             component={TicketsScreen}
             options={{
               headerShown: true,
-              headerStyle: { backgroundColor: '#1a1a2e' },
-              headerTintColor: '#fff',
+              headerStyle: { backgroundColor: '#0c0c1e' },
+              headerTintColor: '#F2F2F7',
               headerTitle: '🎟️ Tickets',
             }}
           />

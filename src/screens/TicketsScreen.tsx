@@ -63,7 +63,7 @@ export default function TicketsScreen() {
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Header */}
-        <LinearGradient colors={['#1a0f25', '#0f0f1a']} style={styles.header}>
+        <LinearGradient colors={['#0a0618', '#050510']} style={styles.header}>
           <Text style={styles.headerTitle}>🎟️ Tickets</Text>
           <Text style={styles.headerSub}>Tap any ticket to view instantly</Text>
         </LinearGradient>
@@ -78,9 +78,12 @@ export default function TicketsScreen() {
               onPress={() => openTicket(ticket)}
               activeOpacity={0.8}
             >
+              {/* Left emoji section with perforated separator */}
               <View style={styles.ticketLeft}>
                 <Text style={styles.ticketEmoji}>{ticket.emoji}</Text>
               </View>
+              {/* Dashed perforated separator */}
+              <View style={styles.ticketPerf} />
               <View style={styles.ticketMiddle}>
                 <Text style={styles.ticketTitle}>{ticket.title}</Text>
                 <Text style={styles.ticketDate}>
@@ -90,7 +93,7 @@ export default function TicketsScreen() {
               </View>
               <View style={styles.ticketRight}>
                 {hasFile ? (
-                  <LinearGradient colors={['#ff6b35', '#ff4500']} style={styles.viewBtn}>
+                  <LinearGradient colors={['#FF7A45', '#FF5722']} style={styles.viewBtn}>
                     <Text style={styles.viewBtnText}>View</Text>
                   </LinearGradient>
                 ) : (
@@ -138,52 +141,70 @@ export default function TicketsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg },
+  container: { flex: 1, backgroundColor: '#050510' },
   scrollContent: { paddingBottom: 20 },
 
   // Header
-  header: { padding: 20, paddingTop: 24, paddingBottom: 18 },
-  headerTitle: { fontSize: 26, fontWeight: '800', color: '#fff', letterSpacing: -0.5 },
-  headerSub: { fontSize: 13, color: '#888', marginTop: 4 },
+  header: { padding: 20, paddingTop: 26, paddingBottom: 20 },
+  headerTitle: { fontSize: 27, fontWeight: '800', color: '#F2F2F7', letterSpacing: -1 },
+  headerSub: { fontSize: 13, color: '#8E8E93', marginTop: 4 },
 
   // Ticket cards
   ticketCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 16,
-    marginBottom: 10,
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.lg,
-    padding: 14,
-    ...SHADOWS.card,
+    marginHorizontal: 20,
+    marginBottom: 14,
+    backgroundColor: 'rgba(12,12,30,0.85)',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.04)',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 3,
   },
   ticketCardDisabled: {
-    opacity: 0.5,
+    opacity: 0.4,
   },
+  // Left emoji compartment
   ticketLeft: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: '#2d2d44',
-    justifyContent: 'center',
+    width: 60,
+    paddingVertical: 20,
     alignItems: 'center',
-    marginRight: 12,
+    justifyContent: 'center',
   },
-  ticketEmoji: { fontSize: 22 },
-  ticketMiddle: { flex: 1 },
-  ticketTitle: { fontSize: 15, fontWeight: '700', color: '#fff', marginBottom: 3 },
-  ticketDate: { fontSize: 12, color: COLORS.accent, fontWeight: '600', marginBottom: 2 },
-  ticketNotes: { fontSize: 11, color: '#888', lineHeight: 15 },
-  ticketRight: { marginLeft: 8 },
-  viewBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10 },
+  ticketEmoji: { fontSize: 26 },
+  // Perforated dashed divider
+  ticketPerf: {
+    width: 1,
+    height: '70%',
+    borderStyle: 'dashed',
+    borderRightWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    marginVertical: 10,
+    marginRight: 14,
+  },
+  ticketMiddle: { flex: 1, paddingVertical: 18 },
+  ticketTitle: { fontSize: 14, fontWeight: '700', color: '#F2F2F7', marginBottom: 3 },
+  ticketDate: { fontSize: 12, color: '#FF6B35', fontWeight: '600', marginBottom: 2 },
+  ticketNotes: { fontSize: 11, color: '#8E8E93', lineHeight: 15, marginTop: 2 },
+  ticketRight: { paddingRight: 18, paddingLeft: 8 },
+  viewBtn: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 14 },
   viewBtnText: { fontSize: 12, fontWeight: '700', color: '#fff' },
-  naBadge: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: '#2d2d44' },
-  naText: { fontSize: 11, color: '#666', fontWeight: '600' },
+  naBadge: {
+    paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
+  },
+  naText: { fontSize: 11, color: '#48484A', fontWeight: '600' },
 
   // Modal
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.95)',
+    backgroundColor: 'rgba(0,0,0,0.96)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -192,17 +213,19 @@ const styles = StyleSheet.create({
     top: 50,
     right: 20,
     zIndex: 10,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
-  modalCloseText: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  modalCloseText: { color: '#F2F2F7', fontSize: 14, fontWeight: '600' },
   modalContent: { alignItems: 'center', padding: 20 },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#fff', marginBottom: 16 },
+  modalTitle: { fontSize: 17, fontWeight: '700', color: '#F2F2F7', marginBottom: 16 },
   ticketImage: {
     width: SCREEN_WIDTH - 40,
     height: SCREEN_HEIGHT * 0.7,
-    borderRadius: 12,
+    borderRadius: 20,
   },
 });

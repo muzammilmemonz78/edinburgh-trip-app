@@ -15,10 +15,10 @@ function staticMapUrl(lat: number, lng: number) {
 }
 
 const PRIORITY_GRADIENT: Record<string, [string, string]> = {
-  'Must Visit':         ['#ff6b35', '#ff4500'],
-  'Highly Recommended': ['#3b82f6', '#1d4ed8'],
-  'Worth It':           ['#22c55e', '#16a34a'],
-  'If Time Allows':     ['#64748b', '#475569'],
+  'Must Visit':         ['#FF7A45', '#FF5722'],
+  'Highly Recommended': ['#4a7de8', '#2563d4'],
+  'Worth It':           ['#2db350', '#1a9440'],
+  'If Time Allows':     ['#48484A', '#3a3a3c'],
 };
 
 export default function PlaceDetailScreen({ route }: any) {
@@ -68,7 +68,7 @@ export default function PlaceDetailScreen({ route }: any) {
     );
   }
 
-  const gradColors = PRIORITY_GRADIENT[place.priority] || ['#444', '#222'];
+  const gradColors = PRIORITY_GRADIENT[place.priority] || ['#48484A', '#3a3a3c'];
   const hasMap = place.lat && place.lng && !mapError;
 
   return (
@@ -82,10 +82,10 @@ export default function PlaceDetailScreen({ route }: any) {
             onError={() => setMapError(true)}
           />
         ) : (
-          <LinearGradient colors={['#1a1a2e', '#0f0f1a']} style={styles.heroImg} />
+          <LinearGradient colors={['#0c0c1e', '#050510']} style={styles.heroImg} />
         )}
         <LinearGradient
-          colors={['transparent', 'rgba(15,15,26,0.5)', '#0f0f1a']}
+          colors={['transparent', 'rgba(5,5,16,0.45)', '#050510']}
           style={styles.heroOverlay}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
@@ -131,7 +131,7 @@ export default function PlaceDetailScreen({ route }: any) {
       {/* ── Action bar ── */}
       <View style={styles.actionBar}>
         <TouchableOpacity style={styles.navBtn} onPress={navigate} activeOpacity={0.8}>
-          <LinearGradient colors={['#ff6b35', '#ff4500']} style={styles.navBtnGrad}>
+          <LinearGradient colors={['#FF7A45', '#FF5722']} style={styles.navBtnGrad}>
             <Text style={styles.navBtnText}>🧭  Navigate</Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -202,7 +202,7 @@ export default function PlaceDetailScreen({ route }: any) {
           onPress={() => Linking.openURL(place.bookingUrl!)}
           activeOpacity={0.8}
         >
-          <LinearGradient colors={['#3b82f6', '#1d4ed8']} style={styles.bookBtnGrad}>
+          <LinearGradient colors={['#4a7de8', '#2563d4']} style={styles.bookBtnGrad}>
             <Text style={styles.bookBtnText}>Book Online →</Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -214,7 +214,7 @@ export default function PlaceDetailScreen({ route }: any) {
         <TextInput
           style={styles.noteInput}
           placeholder="Add your notes…"
-          placeholderTextColor="#444"
+          placeholderTextColor="#3a3a3c"
           value={note}
           onChangeText={setNote}
           onBlur={saveNote}
@@ -229,61 +229,69 @@ export default function PlaceDetailScreen({ route }: any) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f0f1a' },
-  errorText: { color: '#ff6b35', fontSize: 16, textAlign: 'center', marginTop: 60 },
+  container: { flex: 1, backgroundColor: '#050510' },
+  errorText: { color: '#FF6B35', fontSize: 15, textAlign: 'center', marginTop: 60 },
 
   // Hero
   heroMap: { height: 220, position: 'relative' },
   heroImg: { width: '100%', height: 220 },
   heroOverlay: { position: 'absolute', inset: 0 } as any,
-  heroBadgeRow: { position: 'absolute', top: 12, left: 14, right: 14, flexDirection: 'row', gap: 8 },
-  priorityBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
+  heroBadgeRow: { position: 'absolute', top: 14, left: 20, right: 20, flexDirection: 'row', gap: 8 },
+  priorityBadge: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 24 },
   priorityText: { fontSize: 10, fontWeight: '700', color: '#fff', letterSpacing: 0.5 },
-  ratingBadge: { backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
+  ratingBadge: { backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 24 },
 
   // Name
-  nameSection: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 4 },
-  placeName: { fontSize: 26, fontWeight: '800', color: '#fff', letterSpacing: -0.5 },
+  nameSection: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 4 },
+  placeName: { fontSize: 27, fontWeight: '800', color: '#F2F2F7', letterSpacing: -1 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6, flexWrap: 'wrap' },
-  cityText: { fontSize: 13, color: '#aaa' },
-  pricePill: { backgroundColor: '#2d2d44', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  priceText: { fontSize: 11, fontWeight: '700', color: '#f59e0b' },
-  mentionPill: { backgroundColor: '#0d1f0d', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  mentionText: { fontSize: 10, color: '#22c55e', fontWeight: '600' },
-  catRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  catChip: { backgroundColor: '#1e1e38', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
-  catText: { fontSize: 11, color: '#ccc' },
+  cityText: { fontSize: 13, color: '#8E8E93' },
+  pricePill: { backgroundColor: 'rgba(255,159,10,0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
+  priceText: { fontSize: 11, fontWeight: '700', color: '#FF9F0A' },
+  mentionPill: { backgroundColor: 'rgba(52,199,89,0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
+  mentionText: { fontSize: 10, color: '#34C759', fontWeight: '600' },
+  catRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
+  catChip: { backgroundColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)' },
+  catText: { fontSize: 11, color: '#8E8E93' },
 
   // Actions
-  actionBar: { flexDirection: 'row', gap: 10, marginHorizontal: 18, marginTop: 16 },
-  navBtn: { flex: 1, borderRadius: 12, overflow: 'hidden' },
-  navBtnGrad: { paddingVertical: 13, alignItems: 'center', borderRadius: 12 },
+  actionBar: { flexDirection: 'row', gap: 10, marginHorizontal: 20, marginTop: 18 },
+  navBtn: { flex: 1, borderRadius: 14, overflow: 'hidden' },
+  navBtnGrad: { paddingVertical: 14, alignItems: 'center', borderRadius: 14 },
   navBtnText: { fontSize: 14, fontWeight: '700', color: '#fff' },
-  iconBtn: { width: 48, height: 48, backgroundColor: '#1a1a2e', borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  visitedBtn: { backgroundColor: '#0d1f0d' },
-  iconBtnText: { fontSize: 22 },
+  iconBtn: {
+    width: 50, height: 50, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 14,
+    alignItems: 'center', justifyContent: 'center',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
+  },
+  visitedBtn: { backgroundColor: 'rgba(52,199,89,0.1)', borderColor: 'rgba(52,199,89,0.2)' },
+  iconBtnText: { fontSize: 20 },
 
   // Cards
-  card: { marginHorizontal: 16, marginTop: 14, backgroundColor: '#1a1a2e', borderRadius: 16, padding: 16 },
-  cardLabel: { fontSize: 10, fontWeight: '700', color: '#555', letterSpacing: 2, marginBottom: 10 },
-  body: { fontSize: 14, color: '#ccc', lineHeight: 22 },
-  why: { fontSize: 14, color: '#bbb', lineHeight: 22, fontStyle: 'italic' },
-  tipRow: { fontSize: 13, color: '#bbb', lineHeight: 22, marginBottom: 2 },
+  card: {
+    marginHorizontal: 20, marginTop: 14, backgroundColor: 'rgba(12,12,30,0.85)',
+    borderRadius: 20, padding: 18,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.04)',
+  },
+  cardLabel: { fontSize: 11, fontWeight: '600', color: '#48484A', letterSpacing: 2.5, marginBottom: 12, textTransform: 'uppercase' },
+  body: { fontSize: 14, color: '#8E8E93', lineHeight: 22 },
+  why: { fontSize: 14, color: '#8E8E93', lineHeight: 22, fontStyle: 'italic' },
+  tipRow: { fontSize: 13, color: '#8E8E93', lineHeight: 22, marginBottom: 2 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  dietChip: { backgroundColor: '#0d1f0d', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
-  dietText: { fontSize: 11, color: '#22c55e', fontWeight: '600' },
-  sourceChip: { backgroundColor: '#1a2030', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
-  sourceText: { fontSize: 11, color: '#6b92c4' },
+  dietChip: { backgroundColor: 'rgba(52,199,89,0.1)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
+  dietText: { fontSize: 11, color: '#34C759', fontWeight: '600' },
+  sourceChip: { backgroundColor: 'rgba(91,141,239,0.1)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10 },
+  sourceText: { fontSize: 11, color: '#5B8DEF' },
 
   // Book btn
-  bookBtn: { marginHorizontal: 16, marginTop: 14, borderRadius: 14, overflow: 'hidden' },
+  bookBtn: { marginHorizontal: 20, marginTop: 14, borderRadius: 14, overflow: 'hidden' },
   bookBtnGrad: { paddingVertical: 14, alignItems: 'center', borderRadius: 14 },
   bookBtnText: { fontSize: 14, fontWeight: '700', color: '#fff' },
 
   // Notes
   noteInput: {
-    backgroundColor: '#0f0f1a', borderRadius: 10, padding: 12,
-    color: '#fff', fontSize: 14, minHeight: 80, textAlignVertical: 'top',
-    borderWidth: 1, borderColor: '#2d2d44',
+    backgroundColor: 'rgba(5,5,16,0.8)', borderRadius: 14, padding: 14,
+    color: '#F2F2F7', fontSize: 14, minHeight: 80, textAlignVertical: 'top',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)',
   },
 });
