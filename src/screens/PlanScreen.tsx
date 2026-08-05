@@ -62,6 +62,7 @@ const ALL_DAYS: ItineraryDay[] = [
 // ── Color palette by stop type ──
 const TYPE_CONFIG: Record<string, { border: string; bg: string; label: string; dot: string }> = {
   drive:         { border: '#3b82f6', bg: '#0d1625', label: 'DRIVE',        dot: '#3b82f6' },
+  walk:          { border: '#22c55e', bg: '#0d1f0d', label: 'WALK',         dot: '#22c55e' },
   transport:     { border: '#3b82f6', bg: '#0d1625', label: 'TRANSPORT',    dot: '#3b82f6' },
   viewpoint:     { border: '#22c55e', bg: '#0d1f0d', label: 'VIEWPOINT',    dot: '#22c55e' },
   food:          { border: '#f59e0b', bg: '#1f1800', label: 'FOOD',         dot: '#f59e0b' },
@@ -90,11 +91,20 @@ function StopCard({ stop }: { stop: any }) {
   };
 
   return (
-    <TouchableOpacity
-      activeOpacity={hasTips ? 0.75 : 1}
-      onPress={hasTips ? toggle : undefined}
-      style={[styles.stopCard, { backgroundColor: cfg.bg, borderLeftColor: cfg.border }]}
-    >
+    <View>
+      {/* Drive time from previous stop (inline mini-chip) */}
+      {stop.drivingFromPrevious && (
+        <View style={styles.miniDriveChip}>
+          <View style={styles.miniDriveLine} />
+          <Text style={styles.miniDriveText}>🚗 {stop.drivingFromPrevious}</Text>
+          <View style={styles.miniDriveLine} />
+        </View>
+      )}
+      <TouchableOpacity
+        activeOpacity={hasTips ? 0.75 : 1}
+        onPress={hasTips ? toggle : undefined}
+        style={[styles.stopCard, { backgroundColor: cfg.bg, borderLeftColor: cfg.border }]}
+      >
       {/* Time + type badge */}
       <View style={styles.stopMeta}>
         <Text style={[styles.stopTime, { color: cfg.border }]}>{stop.time}</Text>
@@ -140,19 +150,21 @@ function StopCard({ stop }: { stop: any }) {
         </Text>
       )}
     </TouchableOpacity>
+    </View>
   );
 }
 
 function DriveChip({ stop }: { stop: any }) {
+  const isWalk = stop.type === 'walk';
   return (
     <View style={styles.driveChip}>
-      <View style={styles.driveLine} />
-      <View style={styles.driveContent}>
-        <Text style={styles.driveEmoji}>🚗</Text>
-        <Text style={styles.driveText}>{stop.title}</Text>
-        {stop.duration && <Text style={styles.driveTime}>{stop.duration}</Text>}
+      <View style={[styles.driveLine, isWalk && { backgroundColor: '#22c55e33' }]} />
+      <View style={[styles.driveContent, isWalk && { borderColor: '#22c55e33', backgroundColor: '#0d1f0d' }]}>
+        <Text style={styles.driveEmoji}>{isWalk ? '🚶' : '🚗'}</Text>
+        <Text style={[styles.driveText, isWalk && { color: '#7de59c' }]}>{stop.title}</Text>
+        {stop.duration && <Text style={[styles.driveTime, isWalk && { color: '#4aa56b' }]}>{stop.duration}</Text>}
       </View>
-      <View style={styles.driveLine} />
+      <View style={[styles.driveLine, isWalk && { backgroundColor: '#22c55e33' }]} />
     </View>
   );
 }
@@ -218,7 +230,7 @@ export default function PlanScreen() {
         {/* Stops */}
         <View style={styles.stopList}>
           {day.stops.map((stop) =>
-            stop.type === 'drive' ? (
+            stop.type === 'drive' || stop.type === 'walk' ? (
               <DriveChip key={stop.id} stop={stop} />
             ) : (
               <StopCard key={stop.id} stop={stop} />
@@ -292,4 +304,11 @@ const styles = StyleSheet.create({
   driveEmoji: { fontSize: 14 },
   driveText: { fontSize: 12, color: '#7db4f5', fontWeight: '600' },
   driveTime: { fontSize: 11, color: '#4a7ab5' },
+
+  // Mini drive chip (inline between stops)
+  miniDriveChip: {
+    flexDirection: 'row', alignItems: 'center', marginVertical: 4, paddingHorizontal: 8,
+  },
+  miniDriveLine: { flex: 1, height: 1, backgroundColor: '#3b82f622' },
+  miniDriveText: { fontSize: 10, color: '#5a8abf', fontWeight: '600', marginHorizontal: 10 },
 });

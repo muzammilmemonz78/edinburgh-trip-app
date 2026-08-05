@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ACCOMMODATIONS } from '../data/emergency';
+import NearbyAlert from '../components/NearbyAlert';
 
 const MAPS_KEY = 'AIzaSyCdPDZIxHKKNrxsss10BAY-KfHt5rSJ8Lw';
 
@@ -151,6 +152,9 @@ export default function MapScreen() {
           <Text style={styles.locateText}>📍  Open Google Maps</Text>
         </LinearGradient>
       </TouchableOpacity>
+
+      {/* ── Nearby Recommendations ── */}
+      <NearbyAlert />
 
       {/* ── Full trip route ── */}
       <TouchableOpacity

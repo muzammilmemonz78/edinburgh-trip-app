@@ -10,6 +10,7 @@ import PlanScreen from './src/screens/PlanScreen';
 import ExploreScreen from './src/screens/ExploreScreen';
 import MapScreen from './src/screens/MapScreen';
 import WalletScreen from './src/screens/WalletScreen';
+import TicketsScreen from './src/screens/TicketsScreen';
 import PlaceDetailScreen from './src/screens/PlaceDetailScreen';
 import EmergencyScreen from './src/screens/EmergencyScreen';
 
@@ -86,6 +87,16 @@ export default function App() {
               headerStyle: { backgroundColor: '#1a1a2e' },
               headerTintColor: '#fff',
               headerTitle: 'Emergency & Info',
+            }}
+          />
+          <Stack.Screen
+            name="Tickets"
+            component={TicketsScreen}
+            options={{
+              headerShown: true,
+              headerStyle: { backgroundColor: '#1a1a2e' },
+              headerTintColor: '#fff',
+              headerTitle: '🎟️ Tickets',
             }}
           />
         </Stack.Navigator>

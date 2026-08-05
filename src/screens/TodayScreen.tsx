@@ -8,6 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { ITINERARY } from '../data/itinerary';
 import { DAY3, DAY4, DAY5 } from '../data/highlands';
 import WeatherWidget from '../components/WeatherWidget';
+import NearbyAlert from '../components/NearbyAlert';
 
 const TRIP_START = new Date(2026, 7, 6); // 6 Aug 2026
 
@@ -146,6 +147,13 @@ export default function TodayScreen() {
         <Text style={styles.sectionLabel}>WEATHER</Text>
         <WeatherWidget location={weatherLoc as any} />
       </Animated.View>
+
+      {/* ── Nearby ── */}
+      {isDuring && (
+        <Animated.View style={{ opacity: fadeAnim }}>
+          <NearbyAlert />
+        </Animated.View>
+      )}
 
       {/* ── Quick Actions ── */}
       <Animated.View style={[styles.section, { opacity: fadeAnim }]}>

@@ -4,6 +4,7 @@ import {
   Linking, Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
 import { BOOKINGS, Booking, BookingType } from '../data/bookings';
 
 const MAPS_KEY = 'AIzaSyCdPDZIxHKKNrxsss10BAY-KfHt5rSJ8Lw';
@@ -145,6 +146,7 @@ export default function WalletScreen() {
   }, {} as Record<BookingType, Booking[]>);
 
   const totalBookings = BOOKINGS.length;
+  const navigation = useNavigation<any>();
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -153,6 +155,22 @@ export default function WalletScreen() {
         <Text style={styles.headerTitle}>Trip Bookings</Text>
         <Text style={styles.headerSub}>{totalBookings} bookings · 6–10 Aug 2026</Text>
       </LinearGradient>
+
+      {/* Show Tickets button */}
+      <TouchableOpacity
+        style={styles.ticketsBtn}
+        onPress={() => navigation.navigate('Tickets')}
+        activeOpacity={0.85}
+      >
+        <LinearGradient colors={['#ff6b35', '#ff4500']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.ticketsBtnGrad}>
+          <Text style={styles.ticketsBtnEmoji}>🎟️</Text>
+          <View style={styles.ticketsBtnText}>
+            <Text style={styles.ticketsBtnTitle}>Show Tickets</Text>
+            <Text style={styles.ticketsBtnSub}>View all tickets instantly</Text>
+          </View>
+          <Text style={styles.ticketsBtnArrow}>›</Text>
+        </LinearGradient>
+      </TouchableOpacity>
 
       {/* Sections */}
       {BOOKING_ORDER.map(type => {
@@ -189,6 +207,15 @@ const styles = StyleSheet.create({
   header: { padding: 20, paddingTop: 24, paddingBottom: 18 },
   headerTitle: { fontSize: 26, fontWeight: '800', color: '#fff', letterSpacing: -0.5 },
   headerSub: { fontSize: 13, color: '#888', marginTop: 4 },
+
+  // Tickets button
+  ticketsBtn: { marginHorizontal: 16, marginBottom: 12, borderRadius: 14, overflow: 'hidden' },
+  ticketsBtnGrad: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 14 },
+  ticketsBtnEmoji: { fontSize: 26, marginRight: 12 },
+  ticketsBtnText: { flex: 1 },
+  ticketsBtnTitle: { fontSize: 16, fontWeight: '700', color: '#fff' },
+  ticketsBtnSub: { fontSize: 11, color: 'rgba(255,255,255,0.7)', marginTop: 1 },
+  ticketsBtnArrow: { fontSize: 28, color: 'rgba(255,255,255,0.5)', fontWeight: '300' },
 
   // Section
   section: { marginTop: 8 },
