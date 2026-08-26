@@ -1,6 +1,6 @@
 # Edinburgh Trip App 🏴󠁧󠁢󠁳󠁣󠁴󠁿
 
-A React Native/Expo app for the 4-day Edinburgh trip (6-9 August 2026).
+A React Native/Expo app for the 5-day Edinburgh trip (6-11 August 2026).
 
 ## Features
 - Day-by-day itinerary with expandable activity cards
@@ -45,6 +45,6 @@ Then scan the QR code with Expo Go app on your phone.
 Edit `src/data/itinerary.ts` and fill in the Day 3 and Day 4 activities.
 
 ## Sharing the APK
-Once built, EAS gives you a download link. Share with Adwait, Vaidehi, Sej:
+Once built, EAS gives you a download link. Share with members.
 - WhatsApp the APK directly
 - Or share the Expo Go QR code for instant access without installing
